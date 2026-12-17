@@ -216,6 +216,23 @@ Diary entries are synced to Supabase when the user is signed in. The schema live
 
 Custom styles in `styles.css` (card transitions, focus rings, scrollbar hiding, `<dialog>` positioning, reduced-motion). All layout/spacing uses Tailwind utilities compiled into `dist/tailwind.css`. Tailwind content sources declared in `tailwind.config.js`.
 
+**Colour tokens.** Neutral colours are semantic tokens, not raw Tailwind greys. Values are CSS variables (`--c-<name>`, RGB triplets) in `styles.css`: a light set on `:root`, a dark set on `html.dark`. `tailwind.config.js` exposes them as utilities. Dark mode therefore needs no per-component code: don't write `dark ? "…" : "…"` for classes, and don't add `html.dark .some-class` overrides for neutrals.
+
+| Token | Use |
+| --- | --- |
+| `canvas` | Page and full-screen panel background |
+| `surface` | Cards, sheets, inputs |
+| `sunken` | Recessed areas inside a surface |
+| `fill`, `fill-strong` | Neutral chips, secondary buttons, their hover |
+| `line-soft`, `line`, `line-strong` | Borders and dividers |
+| `ink`, `ink-2` | Primary and secondary text |
+| `muted`, `subtle` | Supporting text, captions (AA on `surface`) |
+| `faint` | Decorative only, never for text |
+| `inverse`, `inverse-hover`, `on-inverse` | High-emphasis neutral buttons (dark in light mode, light in dark mode) |
+| `accent` | Brand: focus, active navigation |
+
+Use `bg-surface`, `text-subtle`, `border-line`… instead of `bg-white` / `text-slate-*`. `darkMode: "class"` is enabled for rare `dark:` exceptions. Non-neutral colours (emotion tints, mood cards, amber/emerald modal sections, crisis) keep explicit dark values at the end of `styles.css`. SVG colours computed in JS (emotion map, body map) still branch on `isDarkMode()`.
+
 ## Service worker versioning
 
 `CACHE_NAME` in `sw.js` is auto-bumped by `npm run build:sw` (timestamp-based). Never edit it manually.

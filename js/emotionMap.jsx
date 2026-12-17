@@ -189,10 +189,7 @@ export function createEmotionMap({ emociones, getDisplayName, t }) {
             suggestionsList.classList.add("hidden");
             return;
         }
-        const dark = document.documentElement.classList.contains("dark");
-        const itemC = dark
-            ? "text-slate-200 hover:bg-slate-700 active:bg-slate-600"
-            : "text-slate-700 hover:bg-slate-50 active:bg-slate-100";
+        const itemC = "text-ink-2 hover:bg-fill active:bg-fill-strong";
         const matches = emociones.filter((e) => normalizeText(getDisplayName(e.nombre)).includes(norm)).slice(0, 8);
         if (!matches.length) {
             suggestionsList.classList.add("hidden");

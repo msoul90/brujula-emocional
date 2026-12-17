@@ -107,7 +107,7 @@ function EmotionSearch({ emociones, getDisplayName, t, onSelect }) {
             <input type="text" id="diary-emotion-search" autocomplete="off"
                 placeholder={t("diary.pickEmotion")}
                 value={query}
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                class="w-full bg-sunken border border-line rounded-xl px-3 py-2.5 text-sm text-ink-2 placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-blue-200"
                 onFocus={() => { if (filtered.length) setOpen(true); }}
                 onInput={(ev) => {
                     const val = ev.currentTarget.value;
@@ -128,11 +128,11 @@ function EmotionSearch({ emociones, getDisplayName, t, onSelect }) {
             <input type="hidden" id="diary-emotion-value" value={chosen} />
             {open && filtered.length > 0 && (
                 <div id="diary-emotion-dropdown"
-                    class="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-slate-200 hide-scroll"
+                    class="absolute z-50 left-0 right-0 mt-1 bg-surface rounded-xl shadow-lg border border-line hide-scroll"
                     style="max-height:11rem;overflow-y:auto">
                     {filtered.map((e) => (
                         <button key={e.nombre} type="button"
-                            class="emotion-option w-full text-left px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                            class="emotion-option w-full text-left px-3 py-2.5 text-sm text-ink-2 hover:bg-sunken flex items-center gap-2.5 transition-colors"
                             onMouseDown={(ev) => { ev.preventDefault(); selectEmotion(e.nombre); }}>
                             <span class="w-2.5 h-2.5 rounded-full shrink-0" style={`background-color:${e.color}`} />
                             {getDisplayName(e.nombre)}
@@ -170,21 +170,21 @@ function DiaryForm({ emociones, getDisplayName, t, onSave, onCancel }) {
     }
 
     return (
-        <div id="diary-add-form" class="bg-white rounded-2xl p-4 shadow-sm mb-4 border-2 border-blue-100">
-            <p class="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-3">{t("diary.newEntry")}</p>
+        <div id="diary-add-form" class="bg-surface rounded-2xl p-4 shadow-sm mb-4 border-2 border-blue-100 dark:border-line">
+            <p class="text-[11px] font-black text-subtle uppercase tracking-widest mb-3">{t("diary.newEntry")}</p>
             <EmotionSearch emociones={emociones} getDisplayName={getDisplayName} t={t}
                 onSelect={setSelectedEmotion} />
             <textarea id="diary-note-input" rows={2} placeholder={t("diary.notePlaceholder")}
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
+                class="w-full bg-sunken border border-line rounded-xl p-3 text-sm text-ink-2 placeholder:text-subtle resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
             <div class="mb-3">
-                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
+                <p class="text-[10px] font-black text-subtle uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
                 <div class="flex flex-wrap gap-1.5">
                     {DIARY_TAGS.map((tag) => {
                         const active = selectedTags.has(tag);
                         const label = t(`diary.tag${tag.charAt(0).toUpperCase()}${tag.slice(1)}`);
                         return (
                             <button key={tag} type="button" data-tag={tag}
-                                class={`diary-tag-btn px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${active ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                                class={`diary-tag-btn px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${active ? "bg-inverse text-on-inverse" : "bg-fill text-subtle hover:bg-fill-strong"}`}
                                 onClick={() => toggleTag(tag)}>
                                 {label}
                             </button>
@@ -194,11 +194,11 @@ function DiaryForm({ emociones, getDisplayName, t, onSave, onCancel }) {
             </div>
             <div class="flex gap-2">
                 <button id="diary-form-save" type="button" onClick={handleSave}
-                    class="flex-1 bg-slate-800 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-slate-700 transition-colors">
+                    class="flex-1 bg-inverse text-on-inverse py-2.5 rounded-xl font-bold text-sm hover:bg-inverse-hover transition-colors">
                     {t("diary.saveButton")}
                 </button>
                 <button id="diary-form-cancel" type="button" onClick={onCancel}
-                    class="flex-1 bg-slate-100 text-slate-600 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors">
+                    class="flex-1 bg-fill text-muted py-2.5 rounded-xl font-bold text-sm hover:bg-fill-strong transition-colors">
                     {t("diary.cancelButton")}
                 </button>
             </div>
@@ -219,21 +219,21 @@ function EntryList({ entries, emociones, getDisplayName, t, formatDate, onDelete
                     const color       = emotion?.color ?? "#e2e8f0";
                     const tags        = entry.tags?.length ? entry.tags.map((tag) => {
                         const label = t(`diary.tag${tag.charAt(0).toUpperCase()}${tag.slice(1)}`);
-                        return <span key={tag} class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">{label}</span>;
+                        return <span key={tag} class="px-2 py-0.5 rounded-full bg-fill text-subtle text-[10px] font-bold">{label}</span>;
                     }) : null;
                     return (
-                        <div key={entry.id} class="bg-white rounded-2xl p-4 shadow-sm flex gap-3 items-start">
+                        <div key={entry.id} class="bg-surface rounded-2xl p-4 shadow-sm flex gap-3 items-start">
                             <div class="w-3 h-3 rounded-full mt-1 shrink-0" style={`background-color:${color}`} />
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-0.5">
-                                    <span class="font-bold text-slate-700 text-sm">{displayName}</span>
-                                    <span class="text-xs text-slate-500 shrink-0">{formatDate(entry.date)}</span>
+                                    <span class="font-bold text-ink-2 text-sm">{displayName}</span>
+                                    <span class="text-xs text-subtle shrink-0">{formatDate(entry.date)}</span>
                                 </div>
-                                {entry.note ? <p class="text-slate-500 text-sm leading-relaxed">{entry.note}</p> : null}
+                                {entry.note ? <p class="text-subtle text-sm leading-relaxed">{entry.note}</p> : null}
                                 {tags ? <div class="flex flex-wrap gap-1 mt-1.5">{tags}</div> : null}
                             </div>
                             <button type="button" aria-label={t("diary.deleteButton")}
-                                class="diary-delete-btn text-slate-500 hover:text-red-400 transition-colors shrink-0"
+                                class="diary-delete-btn text-subtle hover:text-red-400 transition-colors shrink-0"
                                 data-id={String(entry.id)} onClick={() => onDelete(entry.id)}>
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
@@ -245,7 +245,7 @@ function EntryList({ entries, emociones, getDisplayName, t, formatDate, onDelete
             </div>
             {entries.length > 1 && (
                 <button id="diary-clear-btn" type="button" onClick={onClearAll}
-                    class="mt-5 w-full text-xs text-slate-500 hover:text-red-400 transition-colors py-2">
+                    class="mt-5 w-full text-xs text-subtle hover:text-red-400 transition-colors py-2">
                     {t("diary.clearAll")}
                 </button>
             )}
@@ -257,15 +257,15 @@ function EntryList({ entries, emociones, getDisplayName, t, formatDate, onDelete
 function EmptyState({ t }) {
     return (
         <div class="text-center py-8 px-2">
-            <p class="text-slate-500 text-sm mb-5">{t("diary.emptyPrompt")}</p>
+            <p class="text-subtle text-sm mb-5">{t("diary.emptyPrompt")}</p>
             <div class="flex flex-col gap-2 max-w-xs mx-auto">
                 <button id="diary-empty-checkin" type="button"
-                    class="w-full bg-slate-800 text-white py-3 rounded-2xl font-bold text-sm hover:bg-slate-700 transition-colors"
+                    class="w-full bg-inverse text-on-inverse py-3 rounded-2xl font-bold text-sm hover:bg-inverse-hover transition-colors"
                     onClick={() => emit("tab:switch", { tabId: "checkin" })}>
                     {t("diary.emptyAction1")}
                 </button>
                 <button id="diary-empty-quiz" type="button"
-                    class="w-full bg-slate-100 text-slate-700 py-3 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-colors"
+                    class="w-full bg-fill text-ink-2 py-3 rounded-2xl font-bold text-sm hover:bg-fill-strong transition-colors"
                     onClick={() => emit("quiz:open")}>
                     {t("diary.emptyAction2")}
                 </button>
@@ -293,11 +293,11 @@ function DiaryPanel({ t, getDisplayName, emociones, showForm, isCloud, onNewEntr
     return (
         <div>
             <div class="flex items-center justify-between mb-4">
-                <h2 id="diary-title-heading" class="text-xl font-black text-slate-800">{t("diary.title")}</h2>
+                <h2 id="diary-title-heading" class="text-xl font-black text-ink">{t("diary.title")}</h2>
                 <div class="flex items-center gap-2">
                     {entries.length > 0 && (
                         <button id="diary-export-btn" type="button" onClick={onExport}
-                            class="flex items-center gap-1.5 bg-slate-100 text-slate-600 text-xs font-bold px-3 py-2 rounded-xl hover:bg-slate-200 transition-colors">
+                            class="flex items-center gap-1.5 bg-fill text-muted text-xs font-bold px-3 py-2 rounded-xl hover:bg-fill-strong transition-colors">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
                             </svg>
@@ -305,7 +305,7 @@ function DiaryPanel({ t, getDisplayName, emociones, showForm, isCloud, onNewEntr
                         </button>
                     )}
                     <button id="diary-new-btn" type="button" onClick={onNewEntry}
-                        class="flex items-center gap-1.5 bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl hover:bg-slate-700 transition-colors">
+                        class="flex items-center gap-1.5 bg-inverse text-on-inverse text-xs font-bold px-3 py-2 rounded-xl hover:bg-inverse-hover transition-colors">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
                         </svg>
@@ -314,7 +314,7 @@ function DiaryPanel({ t, getDisplayName, emociones, showForm, isCloud, onNewEntr
                 </div>
             </div>
 
-            <p class="text-xs text-slate-500 mb-4 flex items-start gap-1.5">
+            <p class="text-xs text-subtle mb-4 flex items-start gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
                 </svg>

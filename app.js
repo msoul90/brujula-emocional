@@ -85,9 +85,9 @@ function switchDiarySubTab(subTab) {
     document.getElementById("diary-tab-resumen")?.classList.toggle("hidden", !isResumen);
     for (const btn of document.querySelectorAll(".diary-subtab")) {
         const active = /** @type {HTMLElement} */ (btn).dataset.diarySubtab === subTab;
-        btn.classList.toggle("text-slate-800", active);
-        btn.classList.toggle("border-slate-800", active);
-        btn.classList.toggle("text-slate-500", !active);
+        btn.classList.toggle("text-ink", active);
+        btn.classList.toggle("border-inverse", active);
+        btn.classList.toggle("text-subtle", !active);
         btn.classList.toggle("border-transparent", !active);
     }
     currentDiarySubTab = subTab;
@@ -100,7 +100,7 @@ function switchTab(tabId) {
         document.getElementById(`tab-${id}`)?.classList.toggle("hidden", id !== nextTab);
         const btn = document.getElementById(`nav-${id}`);
         if (btn) {
-            btn.classList.toggle("text-slate-500", id !== nextTab);
+            btn.classList.toggle("text-subtle", id !== nextTab);
             btn.classList.toggle("nav-active", id === nextTab);
             if (id === nextTab) {
                 btn.setAttribute("aria-current", "page");
