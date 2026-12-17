@@ -194,6 +194,8 @@ Each emotion object in `js/data/emotions.js` (`emociones` array):
 
 English translations live in `EMOTION_NAME_TRANSLATIONS` and `EMOTION_CONTENT_TRANSLATIONS` in the same file.
 
+**Palette.** An emotion's `color` comes from its mood's hue family (OKLCH hue): agitado reds/oranges (330°–72°), confundido ambers (75°–104°), bien yellows→greens→cyans (100°–212°), triste blues→violets (215°–322°). All share a pastel tone (OKLCH lightness 0.78–0.95), and `text` is a dark shade of the same hue at ≥ 7:1 contrast. `tests/emotionPalette.test.js` enforces these rules; a new emotion must fit them.
+
 ## Persistence
 
 All reads/writes go through `js/persistence.js`. Keys are defined as constants in `js/constants.js`:
