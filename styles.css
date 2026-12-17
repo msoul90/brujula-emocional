@@ -126,8 +126,10 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
 .compass-needle-tail { fill: rgb(var(--c-line-strong)); }
 .compass-needle-pin  { fill: rgb(var(--c-ink-2)); }
 
-/* Each tile is filled with its own emotion colour: the colour is the content. */
-.emotion-tile {
+/* Each tile is filled with its own emotion colour: the colour is the content.
+   .emotion-swatch is the same fill for non-interactive blocks (map card). */
+.emotion-tile,
+.emotion-swatch {
     background-color: var(--ec);
     color: var(--et);
     line-height: 1.25;
@@ -288,7 +290,8 @@ html.dark .compass-quadrant:hover:not(:disabled)    { filter: brightness(1.12); 
 
 /* Emotion tiles — full pastel fills glare on the dark canvas; tint the
    surface with the emotion colour instead and keep a solid colour edge. */
-html.dark .emotion-tile {
+html.dark .emotion-tile,
+html.dark .emotion-swatch {
     background-color: color-mix(in srgb, var(--ec) 28%, rgb(var(--c-surface)));
     color: rgb(var(--c-ink));
     box-shadow: inset 4px 0 0 var(--ec);

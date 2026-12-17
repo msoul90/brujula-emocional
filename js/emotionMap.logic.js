@@ -1,140 +1,73 @@
 // @ts-check
 import { MOOD_CATEGORIES, EMOTION_RELATIONS } from "./constants.js";
-import { getReadableTextColor, normalizeText } from "./utils.js";
+import { getReadableTextColor } from "./utils.js";
 
-/** @typedef {{ nombre: string, label: string, color: string, x: number, y: number, fx?: number, fy?: number }} ForceNode */
+/** @typedef {{ nombre: string, label: string, color: string }} MapNode */
 /** @typedef {import('./data/emotions.js').EmotionRelation['type']} RelationType */
-/** @typedef {{ ai: number, bi: number, type: RelationType }} ForceEdge */
-/** @typedef {{ color: string, dash: string, labelKey: string }} RelationStyle */
-/** @typedef {{ inQuadrant: Set<string>, neighbors: Set<string> }} QuadrantFilter */
-/** @typedef {{ nodes: ForceNode[], edges: ForceEdge[], nameToIdx: Record<string, number>, H?: number }} GraphData */
-/** @typedef {ForceNode & { catIndex: number, startAngle: number, endAngle: number }} WheelNode */
+/** @typedef {{ ai: number, bi: number, type: RelationType }} MapEdge */
+/** @typedef {{ color: string, dash: string, labelKey: string, inLabelKey?: string }} RelationStyle */
+/** @typedef {{ nombre: string, label: string }} RelationMember */
+/** @typedef {{ type: RelationType, incoming: boolean, labelKey: string, members: RelationMember[] }} RelationGroup */
+/** @typedef {MapNode & { catIndex: number, startAngle: number, endAngle: number }} WheelNode */
 /** @typedef {{ key: string, labelKey: string, color: string, ink: string, startAngle: number, endAngle: number, midAngle: number }} WheelCategory */
-/** @typedef {{ nodes: WheelNode[], edges: ForceEdge[], nameToIdx: Record<string, number>, categories: WheelCategory[], size: number, cx: number, cy: number, hubRadius: number, emotionRingInner: number, emotionRingOuter: number, catRingInner: number, catRingOuter: number }} WheelData */
-/** @typedef {'graph'|'quad'|'wheel'} MapView */
-/** @typedef {{ t: import('./types.js').TFn, activeTypes: Set<RelationType>, activeQuadrant: number | null, nameFilter: string }} SvgBuildOptions */
-
-const R = 18;
-const STEP = R * 2 + 8;
-const ROW_H = R * 2 + 22;
-const QUAD_HDR = 22;
-const PAD = 10;
-const GRAPH_BP_NARROW = 360;
-const GRAPH_BP_SMALL = 420;
-const GRAPH_H_NARROW = 430;
-const GRAPH_H_SMALL = 410;
-const GRAPH_H_DEFAULT = 460;
-const GRAPH_MIN_H = 420;
-const GRAPH_MAX_H = 560;
-const GRAPH_BASE_NODES = 20;
-const GRAPH_BASE_EDGES = 28;
-const GRAPH_NODE_BOOST = 3;
-const GRAPH_EDGE_BOOST = 1;
-const GRAPH_MAX_BOOST = 80;
-
-const QUAD_MAP = [0, 2, 3, 1];
+/** @typedef {{ nodes: WheelNode[], edges: MapEdge[], nameToIdx: Record<string, number>, categories: WheelCategory[], size: number, cx: number, cy: number, hubRadius: number, emotionRingInner: number, emotionRingOuter: number, catRingInner: number, catRingOuter: number }} WheelData */
+/** @typedef {'connections'|'wheel'} MapView */
 
 const WHEEL_MIN_SIZE = 260;
 const WHEEL_MAX_SIZE = 460;
-const WHEEL_PAD = 6;
-const WHEEL_CAT_RING_RATIO = 0.11;
-const WHEEL_HUB_RATIO = 0.14;
+const WHEEL_PAD = 4;
+const WHEEL_CAT_RING_RATIO = 0.075;
+const WHEEL_RING_RATIO = 0.25;
 const WHEEL_GAP_RAD = (1.4 * Math.PI) / 180;
-const WHEEL_LABEL_MIN_FONT = 6.5;
+export const WHEEL_LABEL_MIN_FONT = 9;
 const WHEEL_LABEL_MAX_FONT = 12;
 
-/** @type {Record<RelationType, RelationStyle>} */
+/**
+ * Moods clockwise around the wheel, starting at the top-left: the same places
+ * they take in the home compass (agitado top-left, bien top-right,
+ * confundido bottom-right, triste bottom-left).
+ */
+const WHEEL_ORDER = ["agitado", "bien", "confundido", "triste"];
+
+/**
+ * Relation styles. Types with an `inLabelKey` are directional (from → to):
+ * `labelKey` reads from the "from" side, `inLabelKey` from the "to" side.
+ * @type {Record<RelationType, RelationStyle>}
+ */
 export const RELS = {
     coexiste: { color: "#6366f1", dash: "none", labelKey: "map.relCoexiste" },
-    escala_a: { color: "#f97316", dash: "none", labelKey: "map.relEscalaA" },
-    enmascara: { color: "#a855f7", dash: "3,3", labelKey: "map.relEnmascara" },
+    escala_a: { color: "#f97316", dash: "none", labelKey: "map.relEscalaA", inLabelKey: "map.relEscalaDesde" },
+    enmascara: { color: "#a855f7", dash: "3,3", labelKey: "map.relEnmascara", inLabelKey: "map.relEnmascaradaPor" },
     opuesta: { color: "#14b8a6", dash: "6,3", labelKey: "map.relOpuesta" },
 };
 
-/** @param {number} seed @returns {() => number} */
-function makeRng(seed) {
-    const buf = new Int32Array(1);
-    buf[0] = Math.trunc(seed);
-    return function () {
-        buf[0] = Math.imul(buf[0], 1664525) + 1013904223;
-        return (buf[0] >>> 0) / 4294967296;
-    };
+/** @param {RelationType} type @returns {boolean} */
+export function isDirectional(type) {
+    return Boolean(RELS[type].inLabelKey);
 }
 
-/** @param {ForceNode[]} nodes @param {number} k */
-function applyRepulsion(nodes, k) {
-    for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-            let dx = nodes[i].x - nodes[j].x;
-            let dy = nodes[i].y - nodes[j].y;
-            if (!dx && !dy) dx = 0.01;
-            const d = Math.hypot(dx, dy);
-            const f = k * k / d;
-            nodes[i].fx += (dx / d) * f;
-            nodes[i].fy += (dy / d) * f;
-            nodes[j].fx -= (dx / d) * f;
-            nodes[j].fy -= (dy / d) * f;
-        }
-    }
+const ARROW_ID_PREFIX = "map-arrow-";
+
+/** Arrowhead markers for directional relation types. @returns {string} */
+function arrowMarkerDefs() {
+    const markers = Object.entries(RELS)
+        .filter(([, rel]) => rel.inLabelKey)
+        .map(
+            ([type, rel]) =>
+                `<marker id="${ARROW_ID_PREFIX}${type}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${rel.color}"/></marker>`
+        )
+        .join("");
+    return `<defs>${markers}</defs>`;
 }
 
-/** @param {ForceNode[]} nodes @param {ForceEdge[]} edges @param {number} W @param {number} H */
-function runForce(nodes, edges, W, H) {
-    const k = Math.sqrt((W * H) / nodes.length) * 0.95;
-    for (let it = 0; it < 500; it++) {
-        const temp = 35 * (1 - it / 500);
-        for (const n of nodes) {
-            n.fx = 0;
-            n.fy = 0;
-        }
-        applyRepulsion(nodes, k);
-        for (const e of edges) {
-            const a = nodes[e.ai];
-            const b = nodes[e.bi];
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const d = Math.hypot(dx, dy) || 0.01;
-            const f = ((d * d) / k) * 0.3;
-            a.fx += (dx / d) * f;
-            a.fy += (dy / d) * f;
-            b.fx -= (dx / d) * f;
-            b.fy -= (dy / d) * f;
-        }
-        for (const n of nodes) {
-            const d = Math.hypot(n.fx, n.fy) || 0.01;
-            n.x = clamp(n.x + (n.fx / d) * Math.min(d, temp), R + 28, W - R - 28);
-            n.y = clamp(n.y + (n.fy / d) * Math.min(d, temp), R + 24, H - R - 28);
-        }
-    }
-    resolveCollisions(nodes, W, H);
+/** @param {RelationType} type @returns {string} */
+function arrowAttr(type) {
+    return isDirectional(type) ? ` marker-end="url(#${ARROW_ID_PREFIX}${type})"` : "";
 }
 
 /** @param {number} v @param {number} lo @param {number} hi @returns {number} */
 function clamp(v, lo, hi) {
     return Math.min(Math.max(v, lo), hi);
-}
-
-/** @param {ForceNode[]} nodes @param {number} W @param {number} H */
-function resolveCollisions(nodes, W, H) {
-    const minDist = R * 2 + 10;
-    for (let pass = 0; pass < 12; pass++) {
-        for (let i = 0; i < nodes.length; i++) {
-            for (let j = i + 1; j < nodes.length; j++) {
-                const dx = nodes[i].x - nodes[j].x;
-                const dy = nodes[i].y - nodes[j].y;
-                const d = Math.hypot(dx, dy) || 0.01;
-                if (d < minDist) {
-                    const push = (minDist - d) / 2;
-                    const ux = dx / d;
-                    const uy = dy / d;
-                    nodes[i].x = clamp(nodes[i].x + ux * push, R + 28, W - R - 28);
-                    nodes[i].y = clamp(nodes[i].y + uy * push, R + 24, H - R - 28);
-                    nodes[j].x = clamp(nodes[j].x - ux * push, R + 28, W - R - 28);
-                    nodes[j].y = clamp(nodes[j].y - uy * push, R + 24, H - R - 28);
-                }
-            }
-        }
-    }
 }
 
 /** @param {unknown} value @returns {string} */
@@ -159,20 +92,7 @@ export function escAttr(value) {
     return escHtml(value).replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-/** @param {number} width @param {number} nodeCount @param {number} edgeCount @returns {number} */
-export function graphHeightFor(width, nodeCount, edgeCount) {
-    let base = GRAPH_H_DEFAULT;
-    if (width < GRAPH_BP_NARROW) base = GRAPH_H_NARROW;
-    else if (width < GRAPH_BP_SMALL) base = GRAPH_H_SMALL;
-    const densityBoost = Math.min(
-        GRAPH_MAX_BOOST,
-        Math.max(0, nodeCount - GRAPH_BASE_NODES) * GRAPH_NODE_BOOST +
-            Math.max(0, edgeCount - GRAPH_BASE_EDGES) * GRAPH_EDGE_BOOST
-    );
-    return clamp(base + densityBoost, GRAPH_MIN_H, GRAPH_MAX_H);
-}
-
-/** @param {Record<string, number>} nameToIdx @returns {ForceEdge[]} */
+/** @param {Record<string, number>} nameToIdx @returns {MapEdge[]} */
 export function buildEdges(nameToIdx) {
     return EMOTION_RELATIONS.flatMap((r) => {
         const ai = nameToIdx[r.from];
@@ -185,75 +105,72 @@ export function buildEdges(nameToIdx) {
 }
 
 /**
+ * Plain (position-less) nodes and edges for the connections view.
  * @param {import('./data/emotions.js').Emotion[]} emociones
  * @param {import('./types.js').GetDisplayNameFn} getDisplayName
- * @param {number} W @param {number} H
- * @returns {GraphData}
+ * @returns {{ nodes: MapNode[], edges: MapEdge[] }}
  */
-export function buildForceData(emociones, getDisplayName, W, H) {
-    const rng = makeRng(0xbeef);
+export function buildRelationGraph(emociones, getDisplayName) {
     /** @type {Record<string, number>} */
     const nameToIdx = {};
-    const nodes = emociones.map((e, idx) => {
-        nameToIdx[e.nombre] = idx;
-        const ci = MOOD_CATEGORIES.findIndex((c) => c.emotions.includes(e.nombre));
-        const q = QUAD_MAP[Math.max(ci, 0)];
-        return {
-            nombre: e.nombre,
-            label: getDisplayName(e.nombre),
-            color: e.color,
-            x: (q % 2 + 0.2 + rng() * 0.6) * (W / 2),
-            y: (Math.floor(q / 2) + 0.2 + rng() * 0.6) * (H / 2),
-            fx: 0,
-            fy: 0,
-        };
+    const nodes = emociones.map((e, i) => {
+        nameToIdx[e.nombre] = i;
+        return { nombre: e.nombre, label: getDisplayName(e.nombre), color: e.color };
     });
-    const edges = buildEdges(nameToIdx);
-    runForce(nodes, edges, W, H);
-    return { nodes, edges, nameToIdx };
+    return { nodes, edges: buildEdges(nameToIdx) };
 }
 
 /**
- * @param {import('./data/emotions.js').Emotion[]} emociones
- * @param {import('./types.js').GetDisplayNameFn} getDisplayName
- * @param {number} W
- * @returns {GraphData & { H: number }}
+ * How many distinct emotions each emotion is related to (two relations with
+ * the same emotion count once).
+ * @param {MapNode[]} nodes @param {MapEdge[]} edges @returns {Record<string, number>}
  */
-export function buildQuadData(emociones, getDisplayName, W) {
-    const QW = Math.floor(W / 2);
-    const maxCols = Math.max(2, Math.floor((QW - PAD * 2 + 8) / STEP));
-    let maxRowsTop = 0;
-    let maxRowsBot = 0;
-    MOOD_CATEGORIES.forEach((cat, ci) => {
-        const count = cat.emotions.filter((n) => emociones.find((e) => e.nombre === n)).length;
-        const rows = Math.ceil(count / maxCols);
-        if (QUAD_MAP[ci] < 2) maxRowsTop = Math.max(maxRowsTop, rows);
-        else maxRowsBot = Math.max(maxRowsBot, rows);
-    });
-    const QH = QUAD_HDR + PAD + Math.max(maxRowsTop, 1) * ROW_H + R + 16;
-    const H = QH * 2;
-    /** @type {Record<string, number>} */
-    const nameToIdx = {};
-    /** @type {ForceNode[]} */
-    const nodes = [];
-    MOOD_CATEGORIES.forEach((cat, ci) => {
-        const q = QUAD_MAP[ci];
-        const ox = (q % 2) * QW;
-        const oy = Math.floor(q / 2) * QH;
-        cat.emotions.forEach((nombre, pos) => {
-            const e = emociones.find((em) => em.nombre === nombre);
-            if (!e) return;
-            nameToIdx[nombre] = nodes.length;
-            nodes.push({
-                nombre,
-                label: getDisplayName(nombre),
-                color: e.color,
-                x: ox + PAD + R + (pos % maxCols) * STEP,
-                y: oy + QUAD_HDR + PAD + R + Math.floor(pos / maxCols) * ROW_H,
-            });
-        });
-    });
-    return { nodes, edges: buildEdges(nameToIdx), nameToIdx, H };
+export function connectionCounts(nodes, edges) {
+    /** @type {Map<string, Set<string>>} */
+    const neighbors = new Map(nodes.map((n) => [n.nombre, new Set()]));
+    for (const e of edges) {
+        const a = nodes[e.ai]?.nombre;
+        const b = nodes[e.bi]?.nombre;
+        if (!a || !b) continue;
+        neighbors.get(a)?.add(b);
+        neighbors.get(b)?.add(a);
+    }
+    return Object.fromEntries([...neighbors].map(([nombre, set]) => [nombre, set.size]));
+}
+
+/**
+ * Relations of the selected emotion, grouped by type and, for directional
+ * types, by direction: "Irritabilidad → Enojo" reads "Puede escalar a: Enojo"
+ * from Irritabilidad but "Puede surgir de: Irritabilidad" from Enojo.
+ * Groups follow RELS order, outgoing before incoming.
+ * @param {string | null} selected @param {MapNode[]} nodes @param {MapEdge[]} edges
+ * @returns {RelationGroup[] | null}
+ */
+export function buildGroupedRelations(selected, nodes, edges) {
+    if (!selected) return null;
+    /** @type {Map<string, RelationGroup>} */
+    const groups = new Map();
+    for (const e of edges) {
+        const from = nodes[e.ai];
+        const to = nodes[e.bi];
+        if (!from || !to) continue;
+        const isFrom = from.nombre === selected;
+        if (!isFrom && to.nombre !== selected) continue;
+        const rel = RELS[e.type];
+        const incoming = !isFrom && Boolean(rel.inLabelKey);
+        const key = `${e.type}:${incoming ? "in" : "out"}`;
+        let group = groups.get(key);
+        if (!group) {
+            group = { type: e.type, incoming, labelKey: (incoming && rel.inLabelKey) || rel.labelKey, members: [] };
+            groups.set(key, group);
+        }
+        const other = isFrom ? to : from;
+        group.members.push({ nombre: other.nombre, label: other.label });
+    }
+    const order = Object.keys(RELS);
+    return [...groups.values()].sort(
+        (g1, g2) => order.indexOf(g1.type) - order.indexOf(g2.type) || Number(g1.incoming) - Number(g2.incoming)
+    );
 }
 
 /** @param {number} width @returns {number} */
@@ -262,8 +179,10 @@ export function wheelSizeFor(width) {
 }
 
 /**
- * Builds the geometry for a compass-style wheel: one full turn split into
- * one arc per mood category, each subdivided into one wedge per emotion.
+ * Builds the geometry for a compass-style wheel: one full turn split into one
+ * equal wedge per emotion, grouped in one arc per mood. Moods follow
+ * WHEEL_ORDER clockwise, with the agitado/bien boundary at the top.
+ * `categories` is indexed like MOOD_CATEGORIES.
  * @param {import('./data/emotions.js').Emotion[]} emociones
  * @param {import('./types.js').GetDisplayNameFn} getDisplayName
  * @param {number} size
@@ -274,13 +193,24 @@ export function buildWheelData(emociones, getDisplayName, size) {
     const cy = size / 2;
     const catRingOuter = size / 2 - WHEEL_PAD;
     const catRingInner = catRingOuter - size * WHEEL_CAT_RING_RATIO;
-    const emotionRingOuter = catRingInner - 4;
-    const hubRadius = size * WHEEL_HUB_RATIO;
-    const emotionRingInner = hubRadius + 4;
-    const midR = (emotionRingInner + emotionRingOuter) / 2;
+    const emotionRingOuter = catRingInner - 3;
+    const emotionRingInner = emotionRingOuter - size * WHEEL_RING_RATIO;
+    const hubRadius = emotionRingInner - 3;
 
-    const catAngle = (2 * Math.PI) / MOOD_CATEGORIES.length;
-    let angleCursor = -Math.PI / 2;
+    const ordered = WHEEL_ORDER.map((key) => MOOD_CATEGORIES.findIndex((c) => c.key === key))
+        .filter((ci) => ci >= 0)
+        .map((ci) => ({
+            ci,
+            cat: MOOD_CATEGORIES[ci],
+            emotions: MOOD_CATEGORIES[ci].emotions
+                .map((nombre) => emociones.find((e) => e.nombre === nombre))
+                .filter((e) => e !== undefined),
+        }));
+    const total = ordered.reduce((n, o) => n + o.emotions.length, 0);
+    const segAngle = (2 * Math.PI) / Math.max(total, 1);
+    const firstLen = ordered[0]?.emotions.length ?? 0;
+    let angleCursor = -Math.PI / 2 - firstLen * segAngle;
+
     /** @type {Record<string, number>} */
     const nameToIdx = {};
     /** @type {WheelNode[]} */
@@ -288,17 +218,12 @@ export function buildWheelData(emociones, getDisplayName, size) {
     /** @type {WheelCategory[]} */
     const categories = [];
 
-    MOOD_CATEGORIES.forEach((cat, ci) => {
+    for (const { ci, cat, emotions } of ordered) {
         const catStart = angleCursor;
-        const catEnd = catStart + catAngle;
-        const catEmotions = cat.emotions
-            .map((nombre) => emociones.find((e) => e.nombre === nombre))
-            .filter((e) => Boolean(e));
-        const segAngle = catAngle / Math.max(catEmotions.length, 1);
-        catEmotions.forEach((e, i) => {
+        const catEnd = catStart + emotions.length * segAngle;
+        emotions.forEach((e, i) => {
             const start = catStart + i * segAngle;
             const end = start + segAngle - WHEEL_GAP_RAD;
-            const mid = (start + end) / 2;
             nameToIdx[e.nombre] = nodes.length;
             nodes.push({
                 nombre: e.nombre,
@@ -307,11 +232,9 @@ export function buildWheelData(emociones, getDisplayName, size) {
                 catIndex: ci,
                 startAngle: start,
                 endAngle: end,
-                x: cx + midR * Math.cos(mid),
-                y: cy + midR * Math.sin(mid),
             });
         });
-        categories.push({
+        categories[ci] = {
             key: cat.key,
             labelKey: cat.labelKey,
             color: cat.color,
@@ -319,9 +242,9 @@ export function buildWheelData(emociones, getDisplayName, size) {
             startAngle: catStart,
             endAngle: catEnd,
             midAngle: (catStart + catEnd) / 2,
-        });
+        };
         angleCursor = catEnd;
-    });
+    }
 
     return {
         nodes,
@@ -337,166 +260,6 @@ export function buildWheelData(emociones, getDisplayName, size) {
         catRingInner,
         catRingOuter,
     };
-}
-
-/** @param {number | null} catIdx @param {ForceEdge[]} visibleEdges @param {ForceNode[]} nodes @returns {QuadrantFilter | null} */
-function buildQuadrantFilter(catIdx, visibleEdges, nodes) {
-    if (catIdx === null) return null;
-    const cat = MOOD_CATEGORIES[catIdx];
-    const nodeNames = new Set(nodes.map((n) => n.nombre));
-    const inQuadrant = new Set(cat.emotions.filter((n) => nodeNames.has(n)));
-    const neighbors = new Set();
-    for (const e of visibleEdges) {
-        const aN = nodes[e.ai].nombre;
-        const bN = nodes[e.bi].nombre;
-        if (inQuadrant.has(aN) && !inQuadrant.has(bN)) neighbors.add(bN);
-        if (inQuadrant.has(bN) && !inQuadrant.has(aN)) neighbors.add(aN);
-    }
-    return { inQuadrant, neighbors };
-}
-
-/** @param {ForceNode} n @param {string | null} sel @param {boolean} isSel @param {boolean} isConn @param {QuadrantFilter | null} quadrantFilter @param {string} normalizedFilter @returns {number} */
-function calcNodeOpacity(n, sel, isSel, isConn, quadrantFilter, normalizedFilter) {
-    if (sel) return isSel || isConn ? 1 : 0;
-    if (quadrantFilter) {
-        if (quadrantFilter.inQuadrant.has(n.nombre)) return 1;
-        if (quadrantFilter.neighbors.has(n.nombre)) return 0.45;
-        return 0;
-    }
-    if (normalizedFilter) return normalizeText(n.label).includes(normalizedFilter) ? 1 : 0.15;
-    return 1;
-}
-
-/**
- * @param {string} selName
- * @param {ForceNode[]} nodes
- * @param {ForceEdge[]} visibleEdges
- * @param {number} W
- * @param {number} H
- * @returns {{ nodes: ForceNode[], edges: ForceEdge[] }}
- */
-export function buildNeighborhoodData(selName, nodes, visibleEdges, W, H) {
-    const neighborEdges = visibleEdges.filter(
-        (e) => nodes[e.ai].nombre === selName || nodes[e.bi].nombre === selName
-    );
-    const memberNames = new Set(neighborEdges.flatMap((e) => [nodes[e.ai].nombre, nodes[e.bi].nombre]));
-    memberNames.add(selName);
-    const rng = makeRng(0xf00d);
-    /** @type {Record<string, number>} */
-    const subNameToIdx = {};
-    const subNodes = nodes
-        .filter((n) => memberNames.has(n.nombre))
-        .map((n, i) => {
-            subNameToIdx[n.nombre] = i;
-            return {
-                nombre: n.nombre,
-                label: n.label,
-                color: n.color,
-                x: (0.15 + rng() * 0.7) * W,
-                y: (0.15 + rng() * 0.7) * H,
-                fx: 0,
-                fy: 0,
-            };
-        });
-    const subEdges = neighborEdges
-        .map((e) => ({
-            ai: subNameToIdx[nodes[e.ai].nombre],
-            bi: subNameToIdx[nodes[e.bi].nombre],
-            type: e.type,
-        }))
-        .filter((e) => e.ai !== undefined && e.bi !== undefined);
-    runForce(subNodes, subEdges, W, H);
-    return { nodes: subNodes, edges: subEdges };
-}
-
-/**
- * @param {ForceNode[]} nodes
- * @param {ForceEdge[]} edges
- * @param {number} W
- * @param {number} H
- * @param {string | null} sel
- * @param {MapView} view
- * @param {SvgBuildOptions} options
- * @returns {string}
- */
-export function buildSvgBody(nodes, edges, W, H, sel, view, { t, activeTypes, activeQuadrant, nameFilter }) {
-    const dark = document.documentElement.classList.contains("dark");
-    const labelFill = dark ? "#cbd5e1" : "#1e293b";
-    const visibleEdges = edges.filter((e) => activeTypes.has(e.type));
-    const quadrantFilter = buildQuadrantFilter(activeQuadrant, visibleEdges, nodes);
-    const connectedNames = sel
-        ? new Set(
-              visibleEdges
-                  .filter((e) => nodes[e.ai].nombre === sel || nodes[e.bi].nombre === sel)
-                  .flatMap((e) => [nodes[e.ai].nombre, nodes[e.bi].nombre])
-          )
-        : null;
-
-    let bg = "";
-    if (view === "quad") {
-        const QW = W / 2;
-        const QH = H / 2;
-        MOOD_CATEGORIES.forEach((cat, ci) => {
-            const q = QUAD_MAP[ci];
-            const ox = (q % 2) * QW;
-            const oy = Math.floor(q / 2) * QH;
-            const bgC = dark ? cat.ink + "28" : cat.color + "55";
-            const hdC = dark ? cat.ink + "99" : cat.color + "cc";
-            const htC = dark ? "#f1f5f9" : cat.ink;
-            bg += `<rect x="${ox}" y="${oy}" width="${QW}" height="${QH}" fill="${bgC}"/>`;
-            bg += `<rect x="${ox}" y="${oy}" width="${QW}" height="${QUAD_HDR}" fill="${hdC}"/>`;
-            bg += `<text x="${ox + QW / 2}" y="${oy + 15}" text-anchor="middle" font-size="11" font-weight="700" fill="${htC}">${t(cat.labelKey).toUpperCase()}</text>`;
-        });
-        const divC = dark ? "#334155" : "#94a3b8";
-        bg += `<line x1="${W / 2}" y1="0" x2="${W / 2}" y2="${H}" stroke="${divC}" stroke-width="1"/>`;
-        bg += `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="${divC}" stroke-width="1"/>`;
-    }
-
-    const normalizedFilter = nameFilter ? normalizeText(nameFilter) : "";
-    const eStr = visibleEdges
-        .map((e) => {
-            const a = nodes[e.ai];
-            const b = nodes[e.bi];
-            let op = 0.4;
-            if (sel) {
-                op = sel === a.nombre || sel === b.nombre ? 0.9 : 0;
-            } else if (quadrantFilter) {
-                const aIn = quadrantFilter.inQuadrant.has(a.nombre);
-                const bIn = quadrantFilter.inQuadrant.has(b.nombre);
-                if (!aIn && !bIn) op = 0;
-                else if (aIn && bIn) op = 0.75;
-                else op = 0.35;
-            } else if (normalizedFilter) {
-                const aMatch = normalizeText(a.label).includes(normalizedFilter);
-                const bMatch = normalizeText(b.label).includes(normalizedFilter);
-                op = aMatch || bMatch ? 0.3 : 0;
-            }
-            const rel = RELS[e.type];
-            return `<line x1="${Math.trunc(a.x)}" y1="${Math.trunc(a.y)}" x2="${Math.trunc(b.x)}" y2="${Math.trunc(b.y)}" stroke="${rel.color}" stroke-width="2.5" opacity="${op}" stroke-dasharray="${rel.dash}"/>`;
-        })
-        .join("");
-
-    const nStr = nodes
-        .map((n) => {
-            const isSel = sel === n.nombre;
-            const isConn = connectedNames ? connectedNames.has(n.nombre) : true;
-            const nodeOp = calcNodeOpacity(n, sel, isSel, isConn, quadrantFilter, normalizedFilter);
-            const hide = nodeOp === 0;
-            const sc = isSel ? "#2563eb" : "none";
-            const sw = isSel ? "3" : "0";
-            const lbl = n.label.length > 10 ? n.label.slice(0, 9) + "…" : n.label;
-            const cx = Math.trunc(n.x);
-            const cy = Math.trunc(n.y);
-            return `<g class="map-node" data-nombre="${escAttr(n.nombre)}" tabindex="0" role="button" aria-label="${escAttr(n.label)}" style="cursor:pointer" opacity="${nodeOp}" ${hide ? 'pointer-events="none"' : ""}>
-            <title>${escHtml(n.label)}</title>
-            <circle cx="${cx}" cy="${cy}" r="${R + 6}" fill="transparent"/>
-            <circle cx="${cx}" cy="${cy}" r="${R}" fill="${n.color}" stroke="${sc}" stroke-width="${sw}" pointer-events="none"/>
-            <text x="${cx}" y="${Math.trunc(n.y + R + 12)}" text-anchor="middle" font-size="11" font-weight="600" fill="${labelFill}" pointer-events="none">${escHtml(lbl)}</text>
-        </g>`;
-        })
-        .join("");
-
-    return `${bg}<g>${eStr}</g><g>${nStr}</g>`;
 }
 
 /** @param {number} cx @param {number} cy @param {number} r @param {number} angle @returns {[number, number]} */
@@ -533,6 +296,19 @@ function radialLabel(cx, cy, midAngle, rInner, rOuter, text, fontSize, fill) {
 }
 
 /**
+ * Mood label laid along its arc (tangent to the ring), kept upright: on the
+ * lower half it is turned the other way so it never reads upside down.
+ * @param {number} cx @param {number} cy @param {number} r @param {number} midAngle
+ * @param {string} text @param {string} fill @returns {string}
+ */
+function tangentLabel(cx, cy, r, midAngle, text, fill) {
+    const deg = (midAngle * 180) / Math.PI;
+    const rotate = Math.sin(midAngle) > 0 ? deg - 90 : deg + 90;
+    const [x, y] = polarPoint(cx, cy, r, midAngle);
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${rotate.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="${fill}" pointer-events="none">${escHtml(text)}</text>`;
+}
+
+/**
  * Picks the largest font size (never above the angular cap, so letters don't
  * bleed into neighboring wedges) that still fits the full label within the
  * available radial thickness; only truncates once the floor size still doesn't fit.
@@ -564,56 +340,54 @@ function compassGlyph(cx, cy, r, dark) {
 }
 
 /**
+ * Chord between two wedges: a curve from the inner edge of one to the inner
+ * edge of the other, bowed toward the centre.
+ * @param {WheelData} wheelData @param {WheelNode} a @param {WheelNode} b @returns {string}
+ */
+function chordPath({ cx, cy, emotionRingInner }, a, b) {
+    const r = emotionRingInner - 1;
+    const [x1, y1] = polarPoint(cx, cy, r, (a.startAngle + a.endAngle) / 2);
+    const [x2, y2] = polarPoint(cx, cy, r, (b.startAngle + b.endAngle) / 2);
+    const qx = cx + ((x1 + x2) / 2 - cx) * 0.25;
+    const qy = cy + ((y1 + y2) / 2 - cy) * 0.25;
+    return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+}
+
+/**
+ * The wheel as SVG markup: emotions grouped by mood. With an emotion selected
+ * its relations are drawn as chords across the centre (arrows for the
+ * directional ones) and unrelated wedges fade.
  * @param {WheelData} wheelData
  * @param {string | null} sel
- * @param {SvgBuildOptions} options
+ * @param {{ t: import('./types.js').TFn }} options
  * @returns {string}
  */
-export function buildWheelSvgBody(wheelData, sel, { t, activeTypes, activeQuadrant, nameFilter }) {
+export function buildWheelSvgBody(wheelData, sel, { t }) {
     const { nodes, edges, categories, cx, cy, hubRadius, emotionRingInner, emotionRingOuter, catRingInner, catRingOuter } = wheelData;
     const dark = document.documentElement.classList.contains("dark");
-    const labelFill = dark ? "#e2e8f0" : "#1e293b";
-    const visibleEdges = edges.filter((e) => activeTypes.has(e.type));
-    const quadrantFilter = buildQuadrantFilter(activeQuadrant, visibleEdges, nodes);
-    const normalizedFilter = nameFilter ? normalizeText(nameFilter) : "";
-    const connectedNames = sel
-        ? new Set(
-              visibleEdges
-                  .filter((e) => nodes[e.ai].nombre === sel || nodes[e.bi].nombre === sel)
-                  .flatMap((e) => [nodes[e.ai].nombre, nodes[e.bi].nombre])
-          )
-        : null;
+    const myEdges = sel ? edges.filter((e) => nodes[e.ai].nombre === sel || nodes[e.bi].nombre === sel) : [];
+    const connectedNames = sel ? new Set(myEdges.flatMap((e) => [nodes[e.ai].nombre, nodes[e.bi].nombre])) : null;
 
     const catStr = categories
         .map((cat) => {
             const bgC = dark ? cat.ink + "33" : cat.color + "66";
             const strokeC = dark ? "#0f172a" : "#ffffff";
             const catTextC = dark ? "#f1f5f9" : cat.ink;
-            const [lx, ly] = polarPoint(cx, cy, (catRingInner + catRingOuter) / 2, cat.midAngle);
-            return `<path d="${donutSegmentPath(cx, cy, catRingInner, catRingOuter, cat.startAngle, cat.endAngle)}" fill="${bgC}" stroke="${strokeC}" stroke-width="1.5"/>
-            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="${catTextC}">${escHtml(t(cat.labelKey))}</text>`;
+            const path = donutSegmentPath(cx, cy, catRingInner, catRingOuter, cat.startAngle, cat.endAngle);
+            const label = tangentLabel(cx, cy, (catRingInner + catRingOuter) / 2, cat.midAngle, t(cat.labelKey), catTextC);
+            return `<path d="${path}" fill="${bgC}" stroke="${strokeC}" stroke-width="1.5"/>${label}`;
         })
         .join("");
 
-    const eStr = visibleEdges
+    const hubFill = dark ? "#1e293b" : "#f8fafc";
+    const hubStroke = dark ? "#334155" : "#e2e8f0";
+    let hubStr = `<circle cx="${cx}" cy="${cy}" r="${hubRadius.toFixed(1)}" fill="${hubFill}" stroke="${hubStroke}" stroke-width="1.5"/>`;
+    if (!sel) hubStr += compassGlyph(cx, cy, hubRadius * 0.6, dark);
+
+    const eStr = myEdges
         .map((e) => {
-            const a = nodes[e.ai];
-            const b = nodes[e.bi];
-            let op = 0;
-            if (sel) {
-                op = sel === a.nombre || sel === b.nombre ? 0.9 : 0;
-            } else if (quadrantFilter) {
-                const aIn = quadrantFilter.inQuadrant.has(a.nombre);
-                const bIn = quadrantFilter.inQuadrant.has(b.nombre);
-                if (aIn && bIn) op = 0.75;
-                else if (aIn || bIn) op = 0.35;
-            } else if (normalizedFilter) {
-                const aMatch = normalizeText(a.label).includes(normalizedFilter);
-                const bMatch = normalizeText(b.label).includes(normalizedFilter);
-                op = aMatch || bMatch ? 0.3 : 0;
-            }
             const rel = RELS[e.type];
-            return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${rel.color}" stroke-width="2" opacity="${op}" stroke-dasharray="${rel.dash}"/>`;
+            return `<path d="${chordPath(wheelData, nodes[e.ai], nodes[e.bi])}" fill="none" stroke="${rel.color}" stroke-width="2.5" stroke-dasharray="${rel.dash}"${arrowAttr(e.type)}/>`;
         })
         .join("");
 
@@ -621,60 +395,20 @@ export function buildWheelSvgBody(wheelData, sel, { t, activeTypes, activeQuadra
     const wedgeStr = nodes
         .map((n) => {
             const isSel = sel === n.nombre;
-            const isConn = connectedNames ? connectedNames.has(n.nombre) : true;
-            const nodeOp = calcNodeOpacity(n, sel, isSel, isConn, quadrantFilter, normalizedFilter);
-            const hide = nodeOp === 0;
+            const nodeOp = !connectedNames || isSel || connectedNames.has(n.nombre) ? 1 : 0.3;
             const strokeC = isSel ? (dark ? "#93c5fd" : "#2563eb") : dark ? "#0f172a" : "#ffffff";
             const strokeW = isSel ? 3 : 1.5;
             const path = donutSegmentPath(cx, cy, emotionRingInner, emotionRingOuter, n.startAngle, n.endAngle);
             const midAngle = (n.startAngle + n.endAngle) / 2;
             const arcPx = ((emotionRingInner + emotionRingOuter) / 2) * (n.endAngle - n.startAngle);
-            const angularCap = arcPx * 0.75;
-            const { fontSize, label: lbl } = fitWedgeLabel(n.label, ringThickness, angularCap);
+            const { fontSize, label: lbl } = fitWedgeLabel(n.label, ringThickness, arcPx * 0.75);
             const wedgeTextC = getReadableTextColor(n.color);
-            return `<g class="map-node" data-nombre="${escAttr(n.nombre)}" tabindex="0" role="button" aria-label="${escAttr(n.label)}" style="cursor:pointer" opacity="${nodeOp}" ${hide ? 'pointer-events="none"' : ""}>
-            <title>${escHtml(n.label)}</title>
+            return `<g class="map-node" data-nombre="${escAttr(n.nombre)}" tabindex="0" role="button" aria-pressed="${isSel}" aria-label="${escAttr(n.label)}" style="cursor:pointer" opacity="${nodeOp}">
             <path d="${path}" fill="${n.color}" stroke="${strokeC}" stroke-width="${strokeW}"/>
             ${radialLabel(cx, cy, midAngle, emotionRingInner, emotionRingOuter, lbl, fontSize, wedgeTextC)}
         </g>`;
         })
         .join("");
 
-    const hubFill = dark ? "#1e293b" : "#f8fafc";
-    const hubStroke = dark ? "#334155" : "#e2e8f0";
-    let hubStr = `<circle cx="${cx}" cy="${cy}" r="${hubRadius.toFixed(1)}" fill="${hubFill}" stroke="${hubStroke}" stroke-width="1.5"/>`;
-    const selNode = sel ? nodes.find((n) => n.nombre === sel) : undefined;
-    if (selNode) {
-        const midAngle = (selNode.startAngle + selNode.endAngle) / 2;
-        const [nx, ny] = polarPoint(cx, cy, hubRadius - 10, midAngle);
-        const hubLbl = selNode.label.length > 14 ? selNode.label.slice(0, 13) + "…" : selNode.label;
-        hubStr += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${selNode.color}" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="${cx}" cy="${cy}" r="5" fill="${selNode.color}"/>
-        <text x="${cx}" y="${(cy + hubRadius * 0.55).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${labelFill}">${escHtml(hubLbl)}</text>`;
-    } else {
-        hubStr += compassGlyph(cx, cy, hubRadius, dark);
-    }
-
-    return `${catStr}<g>${eStr}</g><g>${wedgeStr}</g>${hubStr}`;
-}
-
-/** @param {ForceNode[]} nodes @param {string} nameFilter @param {string | null} selected @returns {boolean} */
-export function hasNodeMatch(nodes, nameFilter, selected) {
-    if (!nameFilter || selected !== null) return true;
-    const norm = normalizeText(nameFilter);
-    return nodes.some((n) => normalizeText(n.label).includes(norm));
-}
-
-/** @param {string | null} selected @param {ForceNode[]} nodes @param {ForceEdge[]} edges @returns {Partial<Record<RelationType, string[]>> | null} */
-export function buildGroupedRelations(selected, nodes, edges) {
-    if (!selected) return null;
-    const myEdges = edges.filter((e) => nodes[e.ai]?.nombre === selected || nodes[e.bi]?.nombre === selected);
-    /** @type {Partial<Record<RelationType, string[]>>} */
-    const grouped = {};
-    for (const e of myEdges) {
-        const other = nodes[e.ai].nombre === selected ? nodes[e.bi] : nodes[e.ai];
-        grouped[e.type] = grouped[e.type] || [];
-        grouped[e.type].push(other.label);
-    }
-    return grouped;
+    return `${arrowMarkerDefs()}${catStr}${hubStr}<g pointer-events="none">${eStr}</g><g>${wedgeStr}</g>`;
 }

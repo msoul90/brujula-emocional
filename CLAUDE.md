@@ -118,9 +118,9 @@ The `diario` tab has two subtabs: `entradas` (entry list, in `js/diary.jsx`) and
 | `js/diary.jsx` | Emotional diary — CRUD in localStorage + cloud sync, Preact render |
 | `js/quiz.jsx` | 3-question emotion identification quiz |
 | `js/crisis.jsx` | 3-step crisis support flow |
-| `js/emotionMap.jsx` | Emotion relationship map — orchestrates view + logic |
-| `js/emotionMap.logic.js` | Force-layout graph algorithm (pure, no DOM) |
-| `js/emotionMap.view.jsx` | Emotion map Preact view component |
+| `js/emotionMap.jsx` | Emotion relationship map — owns state (view `connections`/`wheel`, selected emotion, search), shared by both views |
+| `js/emotionMap.logic.js` | Pure map logic: relation styles (`RELS`; `escala_a` and `enmascara` are directional, with an inverse label), `buildGroupedRelations`, wheel geometry and SVG |
+| `js/emotionMap.view.jsx` | Map Preact view: emotion picker, connections detail (incoming above, outgoing below), wheel |
 | `js/bodyMap.jsx` | Body map — select body zones to find matching emotions |
 | `js/reports.jsx` | Diary statistics and charts (emotion frequency, tag breakdown) |
 | `js/settings.js` | Theme and language settings panel |
