@@ -44,7 +44,7 @@ import {
  * }} EmotionMapPanelProps
  */
 
-/** @param {{ selected: string | null, grouped: Partial<Record<RelationType, string[]>> | null, nodes: ForceNode[], t: import('./types.js').TFn, onOpenDetail: () => void, onClearSelection: () => void }} props */
+/** @param {{ selected: string | null, grouped: import('./emotionMap.logic.js').RelationGroup[] | null, nodes: ForceNode[], t: import('./types.js').TFn, onOpenDetail: () => void, onClearSelection: () => void }} props */
 function SelectedInfoPanel({ selected, grouped, nodes, t, onOpenDetail, onClearSelection }) {
     if (!selected || !grouped) return null;
     const borderC = "bg-surface border-line-soft";
@@ -73,20 +73,17 @@ function SelectedInfoPanel({ selected, grouped, nodes, t, onOpenDetail, onClearS
                     </button>
                 </div>
             </div>
-            {Object.keys(grouped).length > 0 ? (
+            {grouped.length > 0 ? (
                 <ul class="space-y-1.5">
-                    {Object.entries(grouped).map(([type, names]) => {
-                        const rel = RELS[/** @type {RelationType} */ (type)];
-                        return (
-                            <li key={type} class="flex items-start gap-2 text-small leading-snug">
-                                <span class="mt-1 shrink-0 inline-block w-2.5 h-2.5 rounded-full" style={`background:${rel.color}`} />
-                                <span>
-                                    <strong class="text-ink-2">{t(rel.labelKey)}:</strong>{" "}
-                                    <span class="text-subtle">{(names ?? []).join(", ")}</span>
-                                </span>
-                            </li>
-                        );
-                    })}
+                    {grouped.map(({ type, incoming, labelKey, names }) => (
+                        <li key={`${type}:${incoming}`} class="flex items-start gap-2 text-small leading-snug">
+                            <span class="mt-1 shrink-0 inline-block w-2.5 h-2.5 rounded-full" style={`background:${RELS[type].color}`} />
+                            <span>
+                                <strong class="text-ink-2">{t(labelKey)}:</strong>{" "}
+                                <span class="text-subtle">{names.join(", ")}</span>
+                            </span>
+                        </li>
+                    ))}
                 </ul>
             ) : (
                 <p class="text-caption text-subtle">{t("map.infoNone")}</p>

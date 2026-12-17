@@ -5,7 +5,8 @@ import { getReadableTextColor, normalizeText } from "./utils.js";
 /** @typedef {{ nombre: string, label: string, color: string, x: number, y: number, fx?: number, fy?: number }} ForceNode */
 /** @typedef {import('./data/emotions.js').EmotionRelation['type']} RelationType */
 /** @typedef {{ ai: number, bi: number, type: RelationType }} ForceEdge */
-/** @typedef {{ color: string, dash: string, labelKey: string }} RelationStyle */
+/** @typedef {{ color: string, dash: string, labelKey: string, inLabelKey?: string }} RelationStyle */
+/** @typedef {{ type: RelationType, incoming: boolean, labelKey: string, names: string[] }} RelationGroup */
 /** @typedef {{ inQuadrant: Set<string>, neighbors: Set<string> }} QuadrantFilter */
 /** @typedef {{ nodes: ForceNode[], edges: ForceEdge[], nameToIdx: Record<string, number>, H?: number }} GraphData */
 /** @typedef {ForceNode & { catIndex: number, startAngle: number, endAngle: number }} WheelNode */
@@ -43,13 +44,75 @@ const WHEEL_GAP_RAD = (1.4 * Math.PI) / 180;
 const WHEEL_LABEL_MIN_FONT = 6.5;
 const WHEEL_LABEL_MAX_FONT = 12;
 
-/** @type {Record<RelationType, RelationStyle>} */
+/**
+ * Relation styles. Types with an `inLabelKey` are directional (from → to):
+ * `labelKey` reads from the "from" side, `inLabelKey` from the "to" side.
+ * @type {Record<RelationType, RelationStyle>}
+ */
 export const RELS = {
     coexiste: { color: "#6366f1", dash: "none", labelKey: "map.relCoexiste" },
-    escala_a: { color: "#f97316", dash: "none", labelKey: "map.relEscalaA" },
-    enmascara: { color: "#a855f7", dash: "3,3", labelKey: "map.relEnmascara" },
+    escala_a: { color: "#f97316", dash: "none", labelKey: "map.relEscalaA", inLabelKey: "map.relEscalaDesde" },
+    enmascara: { color: "#a855f7", dash: "3,3", labelKey: "map.relEnmascara", inLabelKey: "map.relEnmascaradaPor" },
     opuesta: { color: "#14b8a6", dash: "6,3", labelKey: "map.relOpuesta" },
 };
+
+/** @param {RelationType} type @returns {boolean} */
+export function isDirectional(type) {
+    return Boolean(RELS[type].inLabelKey);
+}
+
+const ARROW_ID_PREFIX = "map-arrow-";
+
+/** Arrowhead markers for directional relation types. @returns {string} */
+function arrowMarkerDefs() {
+    const markers = Object.entries(RELS)
+        .filter(([, rel]) => rel.inLabelKey)
+        .map(
+            ([type, rel]) =>
+                `<marker id="${ARROW_ID_PREFIX}${type}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${rel.color}"/></marker>`
+        )
+        .join("");
+    return `<defs>${markers}</defs>`;
+}
+
+/** @param {RelationType} type @returns {string} */
+function arrowAttr(type) {
+    return isDirectional(type) ? ` marker-end="url(#${ARROW_ID_PREFIX}${type})"` : "";
+}
+
+/**
+ * Point on the segment a→b at distance `d` before b (so an arrowhead isn't
+ * hidden under the target node).
+ * @param {number} ax @param {number} ay @param {number} bx @param {number} by @param {number} d @returns {[number, number]}
+ */
+export function pullBack(ax, ay, bx, by, d) {
+    const len = Math.hypot(bx - ax, by - ay);
+    if (len <= d || len === 0) return [bx, by];
+    const k = (len - d) / len;
+    return [ax + (bx - ax) * k, ay + (by - ay) * k];
+}
+
+/**
+ * Where the segment a→b, walking back from b, first meets the circle of
+ * radius `r` around (cx, cy). Used in the wheel so arrows stop at the inner
+ * edge of the target wedge instead of under it. Falls back to b.
+ * @param {number} ax @param {number} ay @param {number} bx @param {number} by
+ * @param {number} cx @param {number} cy @param {number} r @returns {[number, number]}
+ */
+export function endAtCircle(ax, ay, bx, by, cx, cy, r) {
+    const dx = ax - bx;
+    const dy = ay - by;
+    const fx = bx - cx;
+    const fy = by - cy;
+    const a = dx * dx + dy * dy;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - r * r;
+    const disc = b * b - 4 * a * c;
+    if (a === 0 || disc < 0) return [bx, by];
+    const s = (-b - Math.sqrt(disc)) / (2 * a);
+    if (s < 0 || s > 1) return [bx, by];
+    return [bx + dx * s, by + dy * s];
+}
 
 /** @param {number} seed @returns {() => number} */
 function makeRng(seed) {
@@ -472,7 +535,8 @@ export function buildSvgBody(nodes, edges, W, H, sel, view, { t, activeTypes, ac
                 op = aMatch || bMatch ? 0.3 : 0;
             }
             const rel = RELS[e.type];
-            return `<line x1="${Math.trunc(a.x)}" y1="${Math.trunc(a.y)}" x2="${Math.trunc(b.x)}" y2="${Math.trunc(b.y)}" stroke="${rel.color}" stroke-width="2.5" opacity="${op}" stroke-dasharray="${rel.dash}"/>`;
+            const [x2, y2] = isDirectional(e.type) ? pullBack(a.x, a.y, b.x, b.y, R + 3) : [b.x, b.y];
+            return `<line x1="${Math.trunc(a.x)}" y1="${Math.trunc(a.y)}" x2="${Math.trunc(x2)}" y2="${Math.trunc(y2)}" stroke="${rel.color}" stroke-width="2.5" opacity="${op}" stroke-dasharray="${rel.dash}"${arrowAttr(e.type)}/>`;
         })
         .join("");
 
@@ -496,7 +560,7 @@ export function buildSvgBody(nodes, edges, W, H, sel, view, { t, activeTypes, ac
         })
         .join("");
 
-    return `${bg}<g>${eStr}</g><g>${nStr}</g>`;
+    return `${arrowMarkerDefs()}${bg}<g>${eStr}</g><g>${nStr}</g>`;
 }
 
 /** @param {number} cx @param {number} cy @param {number} r @param {number} angle @returns {[number, number]} */
@@ -613,7 +677,10 @@ export function buildWheelSvgBody(wheelData, sel, { t, activeTypes, activeQuadra
                 op = aMatch || bMatch ? 0.3 : 0;
             }
             const rel = RELS[e.type];
-            return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${rel.color}" stroke-width="2" opacity="${op}" stroke-dasharray="${rel.dash}"/>`;
+            const [x2, y2] = isDirectional(e.type)
+                ? endAtCircle(a.x, a.y, b.x, b.y, cx, cy, emotionRingInner - 1)
+                : [b.x, b.y];
+            return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${rel.color}" stroke-width="2" opacity="${op}" stroke-dasharray="${rel.dash}"${arrowAttr(e.type)}/>`;
         })
         .join("");
 
@@ -655,7 +722,7 @@ export function buildWheelSvgBody(wheelData, sel, { t, activeTypes, activeQuadra
         hubStr += compassGlyph(cx, cy, hubRadius, dark);
     }
 
-    return `${catStr}<g>${eStr}</g><g>${wedgeStr}</g>${hubStr}`;
+    return `${arrowMarkerDefs()}${catStr}<g>${eStr}</g><g>${wedgeStr}</g>${hubStr}`;
 }
 
 /** @param {ForceNode[]} nodes @param {string} nameFilter @param {string | null} selected @returns {boolean} */
@@ -665,16 +732,36 @@ export function hasNodeMatch(nodes, nameFilter, selected) {
     return nodes.some((n) => normalizeText(n.label).includes(norm));
 }
 
-/** @param {string | null} selected @param {ForceNode[]} nodes @param {ForceEdge[]} edges @returns {Partial<Record<RelationType, string[]>> | null} */
+/**
+ * Relations of the selected emotion, grouped by type and, for directional
+ * types, by direction: "Irritabilidad → Enojo" reads "Puede escalar a: Enojo"
+ * from Irritabilidad but "Puede surgir de: Irritabilidad" from Enojo.
+ * Groups follow RELS order, outgoing before incoming.
+ * @param {string | null} selected @param {ForceNode[]} nodes @param {ForceEdge[]} edges
+ * @returns {RelationGroup[] | null}
+ */
 export function buildGroupedRelations(selected, nodes, edges) {
     if (!selected) return null;
-    const myEdges = edges.filter((e) => nodes[e.ai]?.nombre === selected || nodes[e.bi]?.nombre === selected);
-    /** @type {Partial<Record<RelationType, string[]>>} */
-    const grouped = {};
-    for (const e of myEdges) {
-        const other = nodes[e.ai].nombre === selected ? nodes[e.bi] : nodes[e.ai];
-        grouped[e.type] = grouped[e.type] || [];
-        grouped[e.type].push(other.label);
+    /** @type {Map<string, RelationGroup>} */
+    const groups = new Map();
+    for (const e of edges) {
+        const from = nodes[e.ai];
+        const to = nodes[e.bi];
+        if (!from || !to) continue;
+        const isFrom = from.nombre === selected;
+        if (!isFrom && to.nombre !== selected) continue;
+        const rel = RELS[e.type];
+        const incoming = !isFrom && Boolean(rel.inLabelKey);
+        const key = `${e.type}:${incoming ? "in" : "out"}`;
+        let group = groups.get(key);
+        if (!group) {
+            group = { type: e.type, incoming, labelKey: (incoming && rel.inLabelKey) || rel.labelKey, names: [] };
+            groups.set(key, group);
+        }
+        group.names.push((isFrom ? to : from).label);
     }
-    return grouped;
+    const order = Object.keys(RELS);
+    return [...groups.values()].sort(
+        (g1, g2) => order.indexOf(g1.type) - order.indexOf(g2.type) || Number(g1.incoming) - Number(g2.incoming)
+    );
 }

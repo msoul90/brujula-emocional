@@ -4,6 +4,11 @@ import {
     graphHeightFor,
     hasNodeMatch,
     buildGroupedRelations,
+    buildEdges,
+    isDirectional,
+    pullBack,
+    endAtCircle,
+    RELS,
     wheelSizeFor,
     buildWheelData,
     fitWedgeLabel,
@@ -114,22 +119,110 @@ describe("buildGroupedRelations", () => {
         expect(buildGroupedRelations(null, nodes, edges)).toBeNull();
     });
 
+    /** @param {ReturnType<typeof buildGroupedRelations>} groups @param {string} type @param {boolean} incoming */
+    const findGroup = (groups, type, incoming) => groups.find((g) => g.type === type && g.incoming === incoming);
+
     it("agrupa relaciones por tipo para el nodo seleccionado", () => {
         const result = buildGroupedRelations("Calma", nodes, edges);
         expect(result).not.toBeNull();
-        expect(result.coexiste).toContain("Anxiety");
-        expect(result.escala_a).toContain("Alegría");
+        expect(findGroup(result, "coexiste", false).names).toContain("Anxiety");
+        expect(findGroup(result, "escala_a", false).names).toContain("Alegría");
     });
 
     it("no incluye relaciones que no pertenecen al nodo seleccionado", () => {
         const result = buildGroupedRelations("Calma", nodes, edges);
-        expect(result.enmascara).toBeUndefined();
+        expect(result.some((g) => g.type === "enmascara")).toBe(false);
     });
 
-    it("devuelve objeto vacío si el nodo no tiene edges", () => {
+    it("usa la etiqueta de salida desde el origen de una relación dirigida", () => {
+        const group = findGroup(buildGroupedRelations("Calma", nodes, edges), "escala_a", false);
+        expect(group.labelKey).toBe("map.relEscalaA");
+    });
+
+    it("usa la etiqueta inversa desde el destino de una relación dirigida", () => {
+        const result = buildGroupedRelations(nodes[2].nombre, nodes, edges);
+        const escala = findGroup(result, "escala_a", true);
+        expect(escala.labelKey).toBe("map.relEscalaDesde");
+        expect(escala.names).toEqual([nodes[0].label]);
+        const enmascara = findGroup(result, "enmascara", true);
+        expect(enmascara.labelKey).toBe("map.relEnmascaradaPor");
+        expect(enmascara.names).toEqual([nodes[1].label]);
+        expect(findGroup(result, "escala_a", false)).toBeUndefined();
+    });
+
+    it("las relaciones simétricas no distinguen dirección", () => {
+        const result = buildGroupedRelations(nodes[1].nombre, nodes, edges);
+        const coexiste = findGroup(result, "coexiste", false);
+        expect(coexiste.labelKey).toBe("map.relCoexiste");
+        expect(coexiste.names).toEqual([nodes[0].label]);
+    });
+
+    it("ordena según RELS, salida antes que entrada", () => {
+        const twoWayEdges = [
+            { ai: 2, bi: 0, type: "escala_a" },
+            { ai: 0, bi: 1, type: "escala_a" },
+            { ai: 0, bi: 2, type: "coexiste" },
+        ];
+        const result = buildGroupedRelations(nodes[0].nombre, nodes, twoWayEdges);
+        expect(result.map((g) => `${g.type}:${g.incoming}`)).toEqual([
+            "coexiste:false",
+            "escala_a:false",
+            "escala_a:true",
+        ]);
+    });
+
+    it("devuelve lista vacía si el nodo no tiene edges", () => {
         const isolatedNodes = [{ nombre: "Solo", label: "Solo", color: "#000", x: 0, y: 0 }];
         const result = buildGroupedRelations("Solo", isolatedNodes, []);
-        expect(result).toEqual({});
+        expect(result).toEqual([]);
+    });
+});
+
+describe("relaciones dirigidas con datos reales", () => {
+    const realNodes = emociones.map((e) => ({ nombre: e.nombre, label: e.nombre, color: e.color, x: 0, y: 0 }));
+    const nameToIdx = Object.fromEntries(realNodes.map((n, i) => [n.nombre, i]));
+    const realEdges = buildEdges(nameToIdx);
+
+    it("Enojo puede surgir de Irritabilidad, no escalar a ella", () => {
+        const result = buildGroupedRelations("Enojo", realNodes, realEdges);
+        const desde = result.find((g) => g.type === "escala_a" && g.incoming);
+        expect(desde.names).toContain("Irritabilidad");
+        const hacia = result.find((g) => g.type === "escala_a" && !g.incoming);
+        expect(hacia?.names ?? []).not.toContain("Irritabilidad");
+    });
+
+    it("Miedo puede quedar oculto tras Enojo", () => {
+        const result = buildGroupedRelations("Miedo", realNodes, realEdges);
+        const tras = result.find((g) => g.type === "enmascara" && g.incoming);
+        expect(tras.names).toContain("Enojo");
+    });
+});
+
+describe("isDirectional", () => {
+    it("solo escala_a y enmascara son dirigidas", () => {
+        expect(Object.keys(RELS).filter(isDirectional)).toEqual(["escala_a", "enmascara"]);
+    });
+});
+
+describe("pullBack", () => {
+    it("retrocede la distancia indicada desde el destino", () => {
+        expect(pullBack(0, 0, 100, 0, 20)).toEqual([80, 0]);
+    });
+
+    it("devuelve el destino si el segmento es más corto que la distancia", () => {
+        expect(pullBack(0, 0, 10, 0, 20)).toEqual([10, 0]);
+    });
+});
+
+describe("endAtCircle", () => {
+    it("termina donde el segmento entra al círculo desde el destino", () => {
+        const [x, y] = endAtCircle(-100, 0, 100, 0, 0, 0, 50);
+        expect(x).toBeCloseTo(50);
+        expect(y).toBeCloseTo(0);
+    });
+
+    it("devuelve el destino si el segmento no cruza el círculo", () => {
+        expect(endAtCircle(100, 100, 120, 100, 0, 0, 50)).toEqual([120, 100]);
     });
 });
 
