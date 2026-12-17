@@ -82,13 +82,13 @@ function TechniqueSection({ emotionNombre, t, lang }) {
             </button>
             {open && (
                 <div id="technique-body" class="bg-indigo-50 border-2 border-indigo-100 rounded-2xl p-4">
-                    <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-2">
+                    <p class="text-[10px] font-black text-indigo-700 uppercase tracking-widest mb-2">
                         {t("technique.label")} · {data.name}
                     </p>
                     <ol class="space-y-2">
                         {data.steps.map((s, i) => (
                             <li key={`${data.name}-${s}`} class="flex gap-2 text-sm text-indigo-900 leading-snug">
-                                <span class="font-black text-indigo-400 shrink-0">{i + 1}.</span>
+                                <span class="font-black text-indigo-600 shrink-0">{i + 1}.</span>
                                 <span>{s}</span>
                             </li>
                         ))}
@@ -104,7 +104,7 @@ function CopyButton({ text, t }) {
     if (typeof navigator === "undefined" || !navigator.clipboard) return null;
     return (
         <button id="copy-response-btn" type="button"
-            class="flex items-center gap-1 text-slate-400 hover:text-slate-600 transition-colors text-[11px] font-bold"
+            class="flex items-center gap-1 text-slate-500 hover:text-slate-600 transition-colors text-[11px] font-bold"
             aria-label={t("copyButton")}
             onClick={async () => {
                 await navigator.clipboard.writeText(text);
@@ -189,7 +189,7 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
                                 </button>
                             ))}
                         </div>
-                        <p class="text-xs text-slate-400 px-1">{t("masksHint")}</p>
+                        <p class="text-xs text-slate-500 px-1">{t("masksHint")}</p>
                     </div>
                 )}
             </div>
@@ -228,7 +228,7 @@ function DiaryInlineForm({ t, onSave, onCancel }) {
             <textarea id="diary-inline-note" rows={2} placeholder={t("diary.notePlaceholder")}
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
             <div class="mb-3">
-                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
                 <div class="flex flex-wrap gap-1.5">
                     {DIARY_TAGS.map((tag) => {
                         const active = selectedTags.has(tag);
@@ -458,7 +458,7 @@ export function createUI({
                     getEmotionField(e, "mensaje"), t("responseLabel"),
                     getEmotionField(e, "respuesta")
                 );
-                shareEmotionCard(canvas, getDisplayName(e.nombre));
+                await shareEmotionCard(canvas, getDisplayName(e.nombre));
             };
         }
 

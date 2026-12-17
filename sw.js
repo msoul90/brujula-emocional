@@ -1,5 +1,5 @@
 // Actualizar CACHE_NAME al desplegar cambios en assets cacheados.
-const CACHE_NAME = "brujula-emocional-e39fc83a";
+const CACHE_NAME = "brujula-emocional-b8c0abd2";
 
 const APP_SHELL = [
   "./",
@@ -50,7 +50,8 @@ globalThis.addEventListener("fetch", (event) => {
       const response = await fetch(request);
       if (response?.status === 200 && response.type === "basic") {
         const cloned = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, cloned));
+        // Best-effort cache write: a failure must not break the response.
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, cloned)).catch(() => {});
       }
       return response;
     })()

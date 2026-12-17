@@ -1,16 +1,20 @@
 // @ts-check
 import { render } from "preact";
+import { useState } from "preact/hooks";
 
 const TOTAL_STEPS = 3;
+
+/** International directory of free helplines, searchable by country. */
+export const HELPLINE_DIRECTORY_URL = "https://findahelpline.com";
 
 /** @param {{ t: import('./types.js').TFn, step: number }} props */
 function Progress({ t, step }) {
     return (
-        <div class="flex items-center justify-between mb-6">
-            <span class="text-xs font-bold text-slate-400">
+        <div class="flex items-center justify-between mb-5">
+            <span class="text-xs font-bold text-slate-500">
                 {t("crisis.step")} {step} {t("crisis.of")} {TOTAL_STEPS}
             </span>
-            <div class="flex gap-1.5">
+            <div class="flex gap-1.5" aria-hidden="true">
                 {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((stepNo) => (
                     <div key={`progress-${stepNo}`} class={`h-1.5 w-8 rounded-full ${stepNo <= step ? "bg-slate-800" : "bg-slate-200"}`} />
                 ))}
@@ -19,12 +23,38 @@ function Progress({ t, step }) {
     );
 }
 
+/**
+ * Always-visible emergency resources. Shown on every step: someone in danger
+ * must not have to finish the exercise to find a phone number.
+ * @param {{ t: import('./types.js').TFn }} props
+ */
+function SafetyNote({ t }) {
+    const numbers = t("crisis.emergencyNumbers").split("|");
+    return (
+        <aside id="crisis-safety" class="crisis-safety mb-6 rounded-2xl p-4" aria-labelledby="crisis-safety-title">
+            <p id="crisis-safety-title" class="font-bold text-sm text-rose-900">{t("crisis.safetyTitle")}</p>
+            <p class="text-sm text-rose-900 mt-1 leading-relaxed">{t("crisis.safetyBody")}</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+                {numbers.map((num) => (
+                    <a key={`tel-${num}`} href={`tel:${num}`}
+                        class="crisis-call-link bg-rose-700 text-white text-sm font-bold px-4 py-2 rounded-xl hover:bg-rose-800 transition-colors">
+                        {t("crisis.call")} {num}
+                    </a>
+                ))}
+            </div>
+            <a href={HELPLINE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer"
+                class="inline-block mt-3 text-sm font-bold text-rose-900 underline underline-offset-2">
+                {t("crisis.findHelpline")}
+            </a>
+        </aside>
+    );
+}
+
 /** @param {{ t: import('./types.js').TFn, onNext: () => void }} props */
 function Step1({ t, onNext }) {
     return (
         <div>
-            <div class="text-center mb-8">
-                <div class="text-5xl mb-4" aria-hidden="true">🌊</div>
+            <div class="mb-8">
                 <h3 class="text-2xl font-black text-slate-800 mb-3">{t("crisis.step1Title")}</h3>
                 <p class="text-slate-600 leading-relaxed">{t("crisis.step1Body")}</p>
             </div>
@@ -43,14 +73,11 @@ function Step2({ t, onNext }) {
         <div>
             <div class="mb-6">
                 <h3 class="text-2xl font-black text-slate-800 mb-1">{t("crisis.step2Title")}</h3>
-                <p class="text-slate-500 text-sm mb-4">{t("crisis.step2Intro")}</p>
+                <p class="text-slate-600 text-sm mb-4">{t("crisis.step2Intro")}</p>
                 <ul class="divide-y divide-slate-100">
-                    {items.map((item, i) => (
-                        <li key={`step2-${item}`} class="flex items-center gap-3 py-2.5 border-b border-slate-100 last:border-0">
-                            <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center shrink-0">
-                                {items.length - i}
-                            </span>
-                            <span class="text-slate-700 font-medium text-sm">{item}</span>
+                    {items.map((item) => (
+                        <li key={`step2-${item}`} class="py-3 text-slate-700 font-medium">
+                            {item}
                         </li>
                     ))}
                 </ul>
@@ -66,24 +93,31 @@ function Step2({ t, onNext }) {
 /** @param {{ t: import('./types.js').TFn, onClose: () => void }} props */
 function Step3({ t, onClose }) {
     const actions = t("crisis.step3Actions").split("|");
+    /** @type {[number | null, (v: number) => void]} */
+    const [chosen, setChosen] = useState(/** @type {number | null} */ (null));
     return (
         <div>
             <div class="mb-6">
                 <h3 class="text-2xl font-black text-slate-800 mb-1">{t("crisis.step3Title")}</h3>
-                <p class="text-slate-500 text-sm mb-4">{t("crisis.step3Intro")}</p>
-                <div class="divide-y divide-slate-100">
+                <p class="text-slate-600 text-sm mb-4">{t("crisis.step3Intro")}</p>
+                <div class="flex flex-col gap-2">
                     {actions.map((action, i) => (
-                        <label key={`step3-${action}`} class="flex items-center gap-3 py-3 cursor-pointer group">
-                            <input type="radio" name="crisis-action" value={String(i)}
-                                class="w-4 h-4 accent-slate-800 shrink-0" />
-                            <span class="text-slate-700 font-medium text-sm group-hover:text-slate-900 transition-colors">
-                                {action}
-                            </span>
-                        </label>
+                        <button key={`step3-${action}`} type="button"
+                            class={`crisis-action text-left px-4 py-3 rounded-xl border-2 font-medium text-sm transition-colors ${
+                                chosen === i
+                                    ? "border-slate-800 bg-slate-800 text-white"
+                                    : "border-slate-200 text-slate-700 hover:border-slate-400"
+                            }`}
+                            aria-pressed={chosen === i}
+                            onClick={() => setChosen(i)}>
+                            {action}
+                        </button>
                     ))}
                 </div>
             </div>
-            <p class="text-slate-400 text-xs text-center mb-4">{t("crisis.step3End")}</p>
+            <p id="crisis-step3-feedback" class="text-slate-600 text-sm text-center mb-4 min-h-[1.25rem]" aria-live="polite">
+                {chosen === null ? "" : t("crisis.step3Chosen")}
+            </p>
             <button id="crisis-close-btn" type="button" onClick={onClose}
                 class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold text-sm hover:bg-slate-700 transition-colors">
                 {t("crisis.close")}
@@ -97,6 +131,7 @@ function CrisisFlow({ t, step, onNext, onClose }) {
     return (
         <div>
             <Progress t={t} step={step} />
+            <SafetyNote t={t} />
             {step === 1 && <Step1 t={t} onNext={onNext} />}
             {step === 2 && <Step2 t={t} onNext={onNext} />}
             {step === 3 && <Step3 t={t} onClose={onClose} />}
@@ -104,23 +139,21 @@ function CrisisFlow({ t, step, onNext, onClose }) {
     );
 }
 
-function closeCrisis() {
-    /** @type {HTMLDialogElement | null} */ (document.getElementById("crisis-panel"))?.close();
-    document.getElementById("crisis-trigger-btn")?.focus();
-}
-
 /**
  * @param {{ t: import('./types.js').TFn }} opts
- * @returns {{ init: () => void }}
+ * @returns {{ init: () => void, open: (opener?: HTMLElement | null) => void }}
  */
 export function createCrisisFlow({ t }) {
     let step = 1;
     /** @type {HTMLElement | null} */
     let contentEl = null;
+    /** Element that opened the flow; focus returns here on close. */
+    /** @type {HTMLElement | null} */
+    let opener = null;
 
     function rerender() {
         render(
-            <CrisisFlow t={t} step={step} onNext={handleNext} onClose={closeCrisis} />,
+            <CrisisFlow t={t} step={step} onNext={handleNext} onClose={close} />,
             contentEl
         );
     }
@@ -128,31 +161,43 @@ export function createCrisisFlow({ t }) {
     function handleNext() {
         if (step >= TOTAL_STEPS) return;
         step++;
+        // Reset step-local state (Step3 selection) by remounting.
+        render(null, contentEl);
         rerender();
     }
 
-    function open() {
+    /** @param {HTMLElement | null} [from] */
+    function open(from = null) {
         const dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById("crisis-panel"));
         contentEl = document.getElementById("crisis-content");
         if (!dialog || !contentEl) return;
+        opener = from;
         step = 1;
+        render(null, contentEl);
         rerender();
         dialog.showModal();
     }
 
+    function close() {
+        /** @type {HTMLDialogElement | null} */ (document.getElementById("crisis-panel"))?.close();
+        (opener ?? document.getElementById("crisis-trigger-btn"))?.focus();
+    }
+
     function init() {
-        document.getElementById("crisis-trigger-btn")?.addEventListener("click", open);
-        document.getElementById("crisis-panel-close")?.addEventListener("click", closeCrisis);
+        for (const el of document.querySelectorAll("#crisis-trigger-btn, [data-crisis-open]")) {
+            el.addEventListener("click", () => open(/** @type {HTMLElement} */ (el)));
+        }
+        document.getElementById("crisis-panel-close")?.addEventListener("click", close);
 
         const dialog = document.getElementById("crisis-panel");
         dialog?.addEventListener("click", (ev) => {
-            if (ev.target === dialog) closeCrisis();
+            if (ev.target === dialog) close();
         });
         dialog?.addEventListener("cancel", (ev) => {
             ev.preventDefault();
-            closeCrisis();
+            close();
         });
     }
 
-    return { init };
+    return { init, open };
 }

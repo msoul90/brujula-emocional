@@ -130,7 +130,7 @@ function ZoneChips({ zones, selectedZones, t, onRemove }) {
                     <button type="button" aria-label={`Quitar ${t(z.labelKey)}`}
                         class="opacity-80 hover:opacity-100 leading-none"
                         onClick={(ev) => { ev.stopPropagation(); onRemove(z.id); }}>
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
                         </svg>
                     </button>
@@ -142,7 +142,7 @@ function ZoneChips({ zones, selectedZones, t, onRemove }) {
 
 /** @param {{ matching: Emotion[], selectedZones: Set<string>, dark: boolean, t: TFn, getDisplayName: GetDisplayNameFn, onSelect: ShowDetailFn, onDismiss: () => void }} props */
 function ResultSection({ matching, selectedZones, dark, t, getDisplayName, onSelect, onDismiss }) {
-    const emptyC = dark ? "text-slate-500" : "text-slate-400";
+    const emptyC = "text-slate-500";
     if (selectedZones.size === 0) {
         return <p class={`text-sm text-center ${emptyC} py-3 px-2`}>{t("body.tapPrompt")}</p>;
     }
@@ -160,7 +160,7 @@ function ResultSection({ matching, selectedZones, dark, t, getDisplayName, onSel
                         style={`background:${e.color}25; border-left:5px solid ${e.color}`}
                         onClick={() => { onDismiss(); onSelect(e); }}>
                         <span class="font-bold text-sm" style={`color:${e.text}`}>{getDisplayName(e.nombre)}</span>
-                        <span class="ml-auto text-xs font-bold opacity-60 shrink-0" style={`color:${e.text}`}>Ver →</span>
+                        <svg class="ml-auto w-4 h-4 opacity-60 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={`color:${e.text}`}><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
                     </button>
                 ))}
             </div>
@@ -174,11 +174,11 @@ function ResultSection({ matching, selectedZones, dark, t, getDisplayName, onSel
 function BodyMapPanel({ t, dark, zones, rects, selectedZones, mode, matching, lineColor, bodyFill,
     getDisplayName, onClose, onModeChange, onZoneClick, onRemoveZone, onClear, onSwitchToQuiz, onDismiss, onSelectEmotion }) {
     const activeC   = dark ? "bg-slate-600 text-slate-100" : "bg-slate-800 text-white";
-    const inactiveC = dark ? "text-slate-400 hover:text-slate-200" : "text-slate-400 hover:text-slate-600";
+    const inactiveC = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
     const clearBtnC = dark ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
-    const toQuizC   = dark ? "text-slate-400 hover:text-slate-200" : "text-slate-400 hover:text-slate-600";
+    const toQuizC   = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
     const headerC   = dark ? "text-slate-100" : "text-slate-800";
-    const closeRingC = dark ? "bg-slate-700 text-slate-400 hover:bg-slate-600" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
+    const closeRingC = dark ? "bg-slate-700 text-slate-500 hover:bg-slate-600" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
     const toggleBgC = dark ? "bg-slate-800" : "bg-slate-100";
 
     const svgInner = buildSvgInner(zones, rects, selectedZones, lineColor, bodyFill, t);

@@ -13,7 +13,12 @@ const T = {
     "crisis.step3Title": "Una acción",
     "crisis.step3Intro": "Elige algo pequeño",
     "crisis.step3Actions": "Tomar agua|Salir 5 minutos|Escribir|Llamar a alguien",
-    "crisis.step3End": "Eso es todo lo que necesitas ahora.",
+    "crisis.step3Chosen": "Hazlo ahora.",
+    "crisis.safetyTitle": "¿Corres peligro?",
+    "crisis.safetyBody": "Llama a emergencias.",
+    "crisis.emergencyNumbers": "911|112",
+    "crisis.call": "Llamar al",
+    "crisis.findHelpline": "Buscar una línea de ayuda",
     "crisis.close": "Cerrar",
     "crisis.step": "Paso",
     "crisis.of": "de",
@@ -115,11 +120,56 @@ describe("crisis flow — DOM", () => {
         expect(content.querySelector("#crisis-close-btn")).not.toBeNull();
     });
 
-    it("step 3 muestra acciones como radio buttons", () => {
+    it("step 3 muestra acciones como botones conmutables", () => {
         document.getElementById("crisis-trigger-btn").click();
         advanceSteps(2);
-        const radios = document.getElementById("crisis-content").querySelectorAll('input[type="radio"]');
-        expect(radios.length).toBe(4);
+        const actions = document.getElementById("crisis-content").querySelectorAll(".crisis-action");
+        expect(actions.length).toBe(4);
+        for (const a of actions) expect(a.getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("elegir una acción del paso 3 la marca y muestra confirmación", async () => {
+        document.getElementById("crisis-trigger-btn").click();
+        advanceSteps(2);
+        const content = document.getElementById("crisis-content");
+        const feedback = () => content.querySelector("#crisis-step3-feedback").textContent;
+        expect(feedback()).toBe("");
+        content.querySelectorAll(".crisis-action")[1].click();
+        await new Promise((r) => setTimeout(r, 0));
+        const actions = content.querySelectorAll(".crisis-action");
+        expect(actions[1].getAttribute("aria-pressed")).toBe("true");
+        expect(actions[0].getAttribute("aria-pressed")).toBe("false");
+        expect(feedback()).toBe("Hazlo ahora.");
+    });
+
+    it("los recursos de emergencia están visibles en todos los pasos", () => {
+        document.getElementById("crisis-trigger-btn").click();
+        for (let step = 1; step <= 3; step++) {
+            const content = document.getElementById("crisis-content");
+            const tels = [...content.querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute("href"));
+            expect(tels).toEqual(["tel:911", "tel:112"]);
+            expect(content.querySelector('a[href="https://findahelpline.com"]')).not.toBeNull();
+            if (step < 3) advanceSteps(1);
+        }
+    });
+
+    it("paso 2 no duplica la numeración del texto", () => {
+        document.getElementById("crisis-trigger-btn").click();
+        advanceSteps(1);
+        const first = document.getElementById("crisis-content").querySelector("li");
+        expect(first.textContent.trim()).toBe("5 cosas que ves");
+    });
+
+    it("un botón con data-crisis-open abre el flujo y recibe el foco al cerrar", () => {
+        const extra = document.createElement("button");
+        extra.setAttribute("data-crisis-open", "");
+        document.body.prepend(extra);
+        crisis = createCrisisFlow({ t });
+        crisis.init();
+        extra.click();
+        expect(document.getElementById("crisis-panel").open).toBe(true);
+        document.getElementById("crisis-panel-close").click();
+        expect(document.activeElement).toBe(extra);
     });
 
     it("step 3 tiene botón Cerrar", () => {
