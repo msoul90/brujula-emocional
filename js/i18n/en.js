@@ -7,7 +7,7 @@ export const en = {
     searchPlaceholder: "How are you feeling today? (e.g. Anxiety, Joy...)",
     searchLabel: "Search emotion",
     recentTitle: "Recently viewed",
-    closeButton: "Got it",
+    closeButton: "Close",
     emotionTag: "Emotion",
     feelLabel: "How does it feel?",
     triggerLabel: "What triggers it?",
@@ -28,7 +28,7 @@ export const en = {
     // ── Nav ───────────────────────────────────────────────────────────────────
     nav: {
         emociones: "Emotions",
-        checkin:   "How do I feel?",
+        checkin:   "Check in",
         diary:     "Diary",
         mapa:      "Map",
         reportes:  "Reports",
@@ -70,7 +70,7 @@ export const en = {
         privacyNote:     "Your entries are saved only on this device. They never leave it.",
         privacyNoteCloud: "Your entries are saved on this device and in the cloud.",
         empty:           "No entries yet.",
-        addShort:        "Diary",
+        addShort:        "Add to diary",
         noteLabel:       "Note (optional)",
         notePlaceholder: "What else do you want to remember?",
         saveButton:      "Save",
@@ -116,6 +116,8 @@ export const en = {
         close:        "See all emotions",
         tabQuestions: "Questions",
         tabBody:      "Sensations",
+        switchToBody: "Search by what I feel in my body",
+        panelLabel:   "Find out what you feel",
     },
 
     // ── Crisis ────────────────────────────────────────────────────────────────

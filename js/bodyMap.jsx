@@ -160,7 +160,7 @@ function ResultSection({ matching, selectedZones, dark, t, getDisplayName, onSel
                         style={`background:${e.color}25; border-left:5px solid ${e.color}`}
                         onClick={() => { onDismiss(); onSelect(e); }}>
                         <span class="font-bold text-sm" style={`color:${e.text}`}>{getDisplayName(e.nombre)}</span>
-                        <span class="ml-auto text-xs font-bold opacity-60 shrink-0" style={`color:${e.text}`}>Ver →</span>
+                        <svg class="ml-auto w-4 h-4 opacity-60 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={`color:${e.text}`}><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
                     </button>
                 ))}
             </div>

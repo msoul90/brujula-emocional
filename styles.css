@@ -58,6 +58,13 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
 
 .nav-tab.nav-active { color: var(--brand-primary-strong); }
 
+/* ── MODAL ACTIONS ───────────────────────────────────────────────────────── */
+
+/* Main action of the emotion detail: white on #5A37D6 ≈ 6.6:1 */
+.modal-primary-btn { background-color: var(--brand-primary-strong); color: #ffffff; }
+.modal-primary-btn:hover { background-color: #4a2bbd; }
+.modal-primary-btn:active { background-color: #3f24a3; }
+
 /* ── SETTINGS ────────────────────────────────────────────────────────────── */
 
 .settings-option-active {
@@ -195,8 +202,12 @@ html.dark .border-slate-200 { border-color: #334155; }
 /* Modal */
 html.dark #modal-panel { background-color: #1e293b; }
 html.dark #modal-panel::after { background: linear-gradient(to bottom, transparent, #1e293b); }
-html.dark #close-button { background-color: #334155; border-color: #475569; color: #f1f5f9; }
-html.dark #share-btn    { background-color: #1e293b; border-color: #334155; color: #94a3b8; }
+html.dark #close-button,
+html.dark #share-btn    { background-color: #1e293b; border-color: #475569; color: #e2e8f0; }
+html.dark #close-button:hover,
+html.dark #share-btn:hover { background-color: #334155; }
+html.dark .modal-primary-btn { background-color: #a78bfa; color: #1e1340; }
+html.dark .modal-primary-btn:hover { background-color: #c4b5fd; }
 
 /* Modal content — impulso (amber) */
 html.dark .bg-amber-50     { background-color: #1c0a00; }

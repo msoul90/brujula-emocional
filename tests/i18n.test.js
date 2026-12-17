@@ -66,13 +66,13 @@ function makeI18nWithSpy(lang = "es") {
 describe("t()", () => {
     it("devuelve la traducción en español", () => {
         const { t } = makeI18n("es");
-        expect(t("closeButton")).toBe("Entendido");
+        expect(t("closeButton")).toBe("Cerrar");
         expect(t("searchPlaceholder")).toContain("sientes");
     });
 
     it("devuelve la traducción en inglés", () => {
         const { t } = makeI18n("en");
-        expect(t("closeButton")).toBe("Got it");
+        expect(t("closeButton")).toBe("Close");
         expect(t("searchPlaceholder")).toContain("feel");
     });
 

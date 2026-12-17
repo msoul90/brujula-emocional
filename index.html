@@ -190,13 +190,13 @@
         <button id="nav-emociones" type="button" data-tab="emociones"
                 class="nav-tab nav-active flex-1 flex flex-col items-center justify-center py-2 gap-0.5 transition-colors"
                 aria-current="page">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             <span id="nav-label-emociones" class="text-xs font-bold">Emociones</span>
         </button>
         <button id="nav-checkin" type="button" data-tab="checkin"
                 class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500 transition-colors">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-            <span id="nav-label-checkin" class="text-xs font-bold">¿Qué siento?</span>
+            <span id="nav-label-checkin" class="text-xs font-bold">¿Cómo estás?</span>
         </button>
         <button id="nav-diario" type="button" data-tab="diario"
                 class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500 transition-colors">
@@ -233,7 +233,7 @@
         </div>
     </dialog>
 
-    <dialog id="quiz-panel" class="fullscreen-panel" aria-label="¿Qué siento?">
+    <dialog id="quiz-panel" class="fullscreen-panel" aria-label="Descubre qué sientes">
         <div class="max-w-lg mx-auto p-6 pb-16">
             <div id="quiz-content"></div>
         </div>
@@ -243,16 +243,18 @@
         <div id="modal-backdrop">
             <div id="modal-panel" class="bg-white rounded-t-[2.5rem] sm:rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-8 shadow-2xl hide-scroll transition-all duration-200 translate-y-8 sm:translate-y-0 sm:scale-95 opacity-0">
                 <div id="modal-content"></div>
-                <div class="mt-8 flex gap-3">
-                    <button id="share-btn" type="button" aria-label="Compartir" class="flex-1 bg-slate-100 border border-slate-200 text-slate-600 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 active:bg-slate-200 transition-colors">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
-                        <span id="share-btn-label">Compartir</span>
-                    </button>
-                    <button id="diary-add-btn" type="button" aria-label="Diario" class="flex-1 bg-slate-100 border border-slate-200 text-slate-600 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 active:bg-slate-200 transition-colors">
+                <div class="mt-8 flex flex-col gap-3">
+                    <button id="diary-add-btn" type="button" class="modal-primary-btn w-full py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
-                        <span id="diary-add-label">Diario</span>
+                        <span id="diary-add-label">Anotar en el diario</span>
                     </button>
-                    <button id="close-button" class="flex-1 bg-slate-200 border border-slate-300 text-slate-900 py-4 rounded-2xl font-bold active:bg-slate-300 transition-colors">Entendido</button>
+                    <div class="flex gap-3">
+                        <button id="share-btn" type="button" class="flex-1 bg-white border border-slate-300 text-slate-700 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-50 active:bg-slate-100 transition-colors">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+                            <span id="share-btn-label">Compartir</span>
+                        </button>
+                        <button id="close-button" type="button" class="flex-1 bg-white border border-slate-300 text-slate-700 py-3 rounded-2xl font-bold hover:bg-slate-50 active:bg-slate-100 transition-colors">Cerrar</button>
+                    </div>
                 </div>
             </div>
         </div>
