@@ -61,7 +61,7 @@ function SelectedInfoPanel({ selected, grouped, nodes, t, dark, onOpenDetail, on
                         id="map-clear-btn"
                         aria-label={t("map.clearSelection")}
                         onClick={onClearSelection}
-                        class="w-6 h-6 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                        class="w-6 h-6 flex items-center justify-center rounded-full text-slate-500 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                     >
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
@@ -78,14 +78,14 @@ function SelectedInfoPanel({ selected, grouped, nodes, t, dark, onOpenDetail, on
                                 <span class="mt-1 shrink-0 inline-block w-2.5 h-2.5 rounded-full" style={`background:${rel.color}`} />
                                 <span>
                                     <strong class={dark ? "text-slate-300" : "text-slate-700"}>{t(rel.labelKey)}:</strong>{" "}
-                                    <span class={dark ? "text-slate-400" : "text-slate-500"}>{(names ?? []).join(", ")}</span>
+                                    <span class={dark ? "text-slate-500" : "text-slate-500"}>{(names ?? []).join(", ")}</span>
                                 </span>
                             </li>
                         );
                     })}
                 </ul>
             ) : (
-                <p class="text-xs text-slate-400">{t("map.infoNone")}</p>
+                <p class="text-xs text-slate-500">{t("map.infoNone")}</p>
             )}
         </div>
     );
@@ -101,7 +101,7 @@ function RelationLegend({ t, dark, activeTypes, onRelTypeToggle }) {
                 const dimLine = dark ? "#475569" : "#cbd5e1";
                 const lineColor = on ? rel.color : dimLine;
                 const onTextC = dark ? "text-slate-300" : "text-slate-600";
-                const offTextC = dark ? "text-slate-600" : "text-slate-400";
+                const offTextC = dark ? "text-slate-600" : "text-slate-500";
                 const onBgC = dark ? "bg-slate-700" : "bg-slate-100";
                 return (
                     <li key={type}>
@@ -222,7 +222,7 @@ export function EmotionMapPanel({
     });
 
     const activeC = dark ? "bg-slate-100 text-slate-900 border-slate-100" : "bg-slate-800 text-white border-slate-800";
-    const inactiveC = dark ? "bg-slate-800 text-slate-400 border-slate-600" : "bg-white text-slate-500 border-slate-200";
+    const inactiveC = dark ? "bg-slate-800 text-slate-500 border-slate-600" : "bg-white text-slate-500 border-slate-200";
 
     const effectiveQuadrant = view === "graph" && selected !== null ? null : activeQuadrant;
     const hasMatch = hasNodeMatch(nodes, nameFilter, selected);
@@ -279,7 +279,7 @@ export function EmotionMapPanel({
                 />
             </div>
 
-            <p id="map-hint" class="text-[11px] text-slate-400 mb-1.5 px-0.5">
+            <p id="map-hint" class="text-[11px] text-slate-500 mb-1.5 px-0.5">
                 {selected ? t("map.hintSelected") : t("map.hint")}
             </p>
 
@@ -287,7 +287,7 @@ export function EmotionMapPanel({
                 <svg id="map-svg" ref={svgRef} viewBox={`0 0 ${W} ${H}`} style="width:100%;display:block;touch-action:pan-y" role="img" aria-label={t("nav.mapa")} />
             </div>
 
-            <p id="map-empty" class={`${hasMatch ? "hidden" : ""} text-[13px] text-center text-slate-400 mt-4 py-2`}>
+            <p id="map-empty" class={`${hasMatch ? "hidden" : ""} text-[13px] text-center text-slate-500 mt-4 py-2`}>
                 {t("map.searchEmpty")}
             </p>
 

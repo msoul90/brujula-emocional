@@ -84,6 +84,8 @@ export function createI18n({ getLang, setLang, onLanguageChanged }) {
             "crisis-trigger-sub":    (el) => { el.textContent = t("crisis.triggerSub"); },
             "crisis-trigger-btn-label": (el) => { el.textContent = t("crisis.triggerBtn"); },
             "crisis-panel-close":    (el) => { el.setAttribute("aria-label", t("crisis.close")); },
+            "crisis-heading":        (el) => { el.textContent = t("crisis.heading"); },
+            "header-help-label":     (el) => { el.textContent = t("crisis.headerBtn"); },
             "settings-btn":          (el) => { el.setAttribute("aria-label", t("settings.label")); },
             "settings-theme-label":  (el) => { el.textContent = t("settings.themeLabel"); },
             "settings-lang-label":   (el) => { el.textContent = t("langLabel"); },

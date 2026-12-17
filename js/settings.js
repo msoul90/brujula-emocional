@@ -137,7 +137,7 @@ function AuthSection({ email, t, onSignIn, onSignOut }) {
         const signOutLabel = isSigningOut ? t("auth.signingOut") : t("auth.signOutButton");
 
         return h("div", { class: "min-w-[15rem]" },
-            h("p", { class: "text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2" }, t("auth.sectionTitle")),
+            h("p", { class: "text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-2" }, t("auth.sectionTitle")),
             h("div", { class: "flex items-center gap-1.5 mb-1" },
                 h("span", { class: "w-2 h-2 rounded-full bg-emerald-500 shrink-0", "aria-hidden": "true" }),
                 h("p", { class: "text-[11px] text-emerald-600 font-semibold" }, t("auth.cloudBackupOn"))
@@ -197,8 +197,8 @@ function AuthSection({ email, t, onSignIn, onSignOut }) {
     const btnLabel = status === "sending" ? t("auth.sending") : t("auth.sendLinkButton");
 
     return h("div", { class: "min-w-[15rem]" },
-        h("p", { class: "text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5" }, t("auth.sectionTitle")),
-        h("p", { class: "text-[11px] text-slate-400 mb-2.5" }, t("auth.cloudBackupOff")),
+        h("p", { class: "text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1.5" }, t("auth.sectionTitle")),
+        h("p", { class: "text-[11px] text-slate-500 mb-2.5" }, t("auth.cloudBackupOff")),
         h("form", { onSubmit: handleSubmit, class: "flex flex-col gap-2" },
             h("input", {
                 type: "email",

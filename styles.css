@@ -25,6 +25,12 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
 .crisis-trigger { background-color: #fff1f2; border-left: 6px solid #fb7185; }
 .quiz-trigger { border-left: 6px solid #818cf8; }
 
+/* Crisis entry point in the header + emergency block inside the flow.
+   rose-900 (#881337) on rose-50/100 ≈ 9:1. */
+.header-help-btn { background-color: #ffe4e6; color: #881337; }
+.header-help-btn:hover { background-color: #fecdd3; }
+.crisis-safety { background-color: #fff1f2; border: 1px solid #fecdd3; }
+
 /* ── EMOTION CARDS ───────────────────────────────────────────────────────── */
 
 .emotion-card {
@@ -146,16 +152,18 @@ html.dark .bg-body { background-color: #0f172a; }
 
 /* Navigation */
 html.dark #bottom-nav      { background-color: #0f172a; border-color: #1e293b; }
-html.dark .nav-tab         { color: #475569; }
+html.dark .nav-tab         { color: #94a3b8; }
 html.dark .nav-tab.nav-active { color: #a78bfa; }
 
 /* Header */
 html.dark #app-title  { color: #f1f5f9; }
 html.dark #app-subtitle { color: #94a3b8; }
 html.dark #settings-btn { background-color: rgba(15, 23, 42, 0.85); border-color: #334155; }
+html.dark .header-help-btn { background-color: #4c0519; color: #fecdd3; }
+html.dark .header-help-btn:hover { background-color: #881337; }
 html.dark #settings-btn:hover { background-color: rgba(30, 41, 59, 0.95); }
 html.dark #settings-panel { background-color: #1e293b; border-color: #334155; }
-html.dark .settings-option-btn { color: #64748b; border-color: #334155; }
+html.dark .settings-option-btn { color: #94a3b8; border-color: #334155; }
 html.dark .settings-option-active {
     background-color: var(--brand-primary-strong);
     color: #f8fafc;
@@ -164,8 +172,8 @@ html.dark .settings-option-active {
 
 /* Search */
 html.dark #search { background-color: #1e293b; color: #f1f5f9; }
-html.dark #search::placeholder { color: #64748b; }
-html.dark #recent-title { color: #64748b; }
+html.dark #search::placeholder { color: #94a3b8; }
+html.dark #recent-title { color: #94a3b8; }
 
 /* Emotion cards */
 html.dark .emotion-card {
@@ -178,7 +186,8 @@ html.dark .emotion-card {
 html.dark .text-slate-800  { color: #f1f5f9; }
 html.dark .text-slate-700  { color: #cbd5e1; }
 html.dark .text-slate-600  { color: #94a3b8; }
-html.dark .text-slate-400  { color: #64748b; }
+html.dark .text-slate-500,
+html.dark .text-slate-400  { color: #94a3b8; }
 html.dark .bg-slate-100    { background-color: #334155; }
 html.dark .bg-slate-50     { background-color: #0f172a; }
 html.dark .border-slate-200 { border-color: #334155; }
@@ -218,7 +227,7 @@ html.dark #diary-add-form  { background-color: #1e293b; border-color: #334155 !i
 html.dark #diary-emotion-search,
 html.dark #diary-note-input { background-color: #0f172a; border-color: #334155; color: #f1f5f9; }
 html.dark #diary-emotion-search::placeholder,
-html.dark #diary-note-input::placeholder { color: #475569; }
+html.dark #diary-note-input::placeholder { color: #94a3b8; }
 html.dark #diary-emotion-dropdown { background-color: #1e293b; border-color: #334155; }
 html.dark .emotion-option       { color: #cbd5e1; }
 html.dark .emotion-option:hover { background-color: #0f172a; }
@@ -236,7 +245,7 @@ html.dark #ios-install-close { background-color: #334155; color: #f1f5f9; }
 /* Auth section */
 html.dark #settings-panel hr { border-color: #334155; }
 html.dark .auth-email-input { background-color: #0f172a; border-color: #334155; color: #f1f5f9; }
-html.dark .auth-email-input::placeholder { color: #475569; }
+html.dark .auth-email-input::placeholder { color: #94a3b8; }
 html.dark .auth-signout-btn { background-color: #334155; color: #cbd5e1; }
 html.dark .auth-signout-btn:hover { background-color: #475569; }
 
@@ -245,3 +254,14 @@ html.dark #reports-content .bg-white  { background-color: #1e293b; }
 html.dark #reports-content .bg-violet-50 { background-color: #1e1340; }
 html.dark #reports-content .bg-slate-100 { background-color: #334155; }
 html.dark #reports-content text { fill: #94a3b8; }
+
+/* Crisis dialog — without this the <dialog> keeps its UA white background
+   while the global dark overrides turn slate text near-white. */
+html.dark #crisis-panel { background-color: #0f172a; color: #f1f5f9; }
+html.dark #crisis-panel::backdrop { background-color: rgba(2, 6, 23, 0.7); }
+html.dark #crisis-panel .bg-slate-800 { background-color: #e2e8f0; color: #0f172a; }
+html.dark #crisis-panel .bg-slate-800:hover { background-color: #f8fafc; }
+html.dark #crisis-panel .border-slate-800 { border-color: #e2e8f0; }
+html.dark #crisis-panel .divide-slate-100 > * + * { border-color: #1e293b; }
+html.dark .crisis-safety { background-color: #2a0a12; border-color: #881337; }
+html.dark .crisis-safety .text-rose-900 { color: #fecdd3; }

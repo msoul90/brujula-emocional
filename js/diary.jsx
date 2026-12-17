@@ -177,7 +177,7 @@ function DiaryForm({ emociones, getDisplayName, t, onSave, onCancel }) {
             <textarea id="diary-note-input" rows={2} placeholder={t("diary.notePlaceholder")}
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
             <div class="mb-3">
-                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
                 <div class="flex flex-wrap gap-1.5">
                     {DIARY_TAGS.map((tag) => {
                         const active = selectedTags.has(tag);
@@ -227,13 +227,13 @@ function EntryList({ entries, emociones, getDisplayName, t, formatDate, onDelete
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-0.5">
                                     <span class="font-bold text-slate-700 text-sm">{displayName}</span>
-                                    <span class="text-xs text-slate-400 shrink-0">{formatDate(entry.date)}</span>
+                                    <span class="text-xs text-slate-500 shrink-0">{formatDate(entry.date)}</span>
                                 </div>
                                 {entry.note ? <p class="text-slate-500 text-sm leading-relaxed">{entry.note}</p> : null}
                                 {tags ? <div class="flex flex-wrap gap-1 mt-1.5">{tags}</div> : null}
                             </div>
                             <button type="button" aria-label={t("diary.deleteButton")}
-                                class="diary-delete-btn text-slate-300 hover:text-red-400 transition-colors shrink-0"
+                                class="diary-delete-btn text-slate-500 hover:text-red-400 transition-colors shrink-0"
                                 data-id={String(entry.id)} onClick={() => onDelete(entry.id)}>
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
@@ -245,7 +245,7 @@ function EntryList({ entries, emociones, getDisplayName, t, formatDate, onDelete
             </div>
             {entries.length > 1 && (
                 <button id="diary-clear-btn" type="button" onClick={onClearAll}
-                    class="mt-5 w-full text-xs text-slate-400 hover:text-red-400 transition-colors py-2">
+                    class="mt-5 w-full text-xs text-slate-500 hover:text-red-400 transition-colors py-2">
                     {t("diary.clearAll")}
                 </button>
             )}
@@ -257,7 +257,7 @@ function EntryList({ entries, emociones, getDisplayName, t, formatDate, onDelete
 function EmptyState({ t }) {
     return (
         <div class="text-center py-8 px-2">
-            <p class="text-slate-400 text-sm mb-5">{t("diary.emptyPrompt")}</p>
+            <p class="text-slate-500 text-sm mb-5">{t("diary.emptyPrompt")}</p>
             <div class="flex flex-col gap-2 max-w-xs mx-auto">
                 <button id="diary-empty-checkin" type="button"
                     class="w-full bg-slate-800 text-white py-3 rounded-2xl font-bold text-sm hover:bg-slate-700 transition-colors"
@@ -314,7 +314,7 @@ function DiaryPanel({ t, getDisplayName, emociones, showForm, isCloud, onNewEntr
                 </div>
             </div>
 
-            <p class="text-xs text-slate-400 mb-4 flex items-start gap-1.5">
+            <p class="text-xs text-slate-500 mb-4 flex items-start gap-1.5">
                 <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
                 </svg>

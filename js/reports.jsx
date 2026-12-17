@@ -161,7 +161,7 @@ function VerticalBarChart({ items, currentWeekKey }) {
                                 rx="4" fill={fill} opacity={opacity} />
                             <text x={x + BAR_WIDTH / 2} y={CHART_HEIGHT + 14}
                                 text-anchor="middle" font-size="8" fill="currentColor"
-                                class="text-slate-400" opacity="0.8">
+                                class="text-slate-500" opacity="0.8">
                                 {item.label.length > 6 ? item.label.slice(0, 5) + "." : item.label}
                             </text>
                             {item.count > 0 && (
@@ -272,7 +272,7 @@ function NarrativeCard({ filtered, period, topNombre, topTag, t, getDisplayName 
  * @param {{ total: number, streak: number, trend: number, period: Period, distinctEmotions: number, t: TFn }} props
  */
 function MetricsRow({ total, streak, trend, period, distinctEmotions, t }) {
-    let trendColor = "text-slate-400";
+    let trendColor = "text-slate-500";
     if (trend > 0) trendColor = "text-emerald-600";
     else if (trend < 0) trendColor = "text-rose-500";
 
@@ -284,21 +284,21 @@ function MetricsRow({ total, streak, trend, period, distinctEmotions, t }) {
         <div class="grid grid-cols-3 gap-2 mb-4">
             <div class="bg-white rounded-2xl p-3 shadow-sm text-center">
                 <p class="text-2xl font-black text-slate-800">{total}</p>
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">{t("reports.totalEntries")}</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-0.5">{t("reports.totalEntries")}</p>
             </div>
             <div class="bg-white rounded-2xl p-3 shadow-sm text-center">
                 <p class="text-2xl font-black text-slate-800">{streak}</p>
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">{t("reports.streak")}</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-0.5">{t("reports.streak")}</p>
             </div>
             {period === "all" ? (
                 <div class="bg-white rounded-2xl p-3 shadow-sm text-center">
                     <p class="text-2xl font-black text-slate-800">{distinctEmotions}</p>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">{t("reports.distinctEmotions")}</p>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-0.5">{t("reports.distinctEmotions")}</p>
                 </div>
             ) : (
                 <div class="bg-white rounded-2xl p-3 shadow-sm text-center">
                     <p class={`text-2xl font-black ${trendColor}`}>{trendLabel}</p>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">{t("reports.trend")}</p>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-0.5">{t("reports.trend")}</p>
                 </div>
             )}
         </div>
@@ -343,7 +343,7 @@ function MotivationalNote({ total, t }) {
     if (total >= 15) msg = t("reports.motiveHigh");
     else if (total >= 5) msg = t("reports.motiveMid");
     return (
-        <p class="text-center text-xs text-slate-400 leading-relaxed pb-2 px-4 italic">{msg}</p>
+        <p class="text-center text-xs text-slate-500 leading-relaxed pb-2 px-4 italic">{msg}</p>
     );
 }
 
@@ -385,10 +385,10 @@ function BurnoutCard({ entries, t }) {
                     </span>
                 )}
             </div>
-            <p class="text-[11px] text-slate-400 mb-3">{t("burnout.subtitle")}</p>
+            <p class="text-[11px] text-slate-500 mb-3">{t("burnout.subtitle")}</p>
 
             {!assessment.hasEnoughData ? (
-                <p class="text-xs text-slate-400 leading-relaxed">{t("burnout.notEnoughData")}</p>
+                <p class="text-xs text-slate-500 leading-relaxed">{t("burnout.notEnoughData")}</p>
             ) : (
                 <>
                     {assessment.signals.length > 0 && (
@@ -401,7 +401,7 @@ function BurnoutCard({ entries, t }) {
                             ))}
                         </ul>
                     )}
-                    <p class="text-[11px] text-slate-400 leading-relaxed italic">{t("burnout.tip")}</p>
+                    <p class="text-[11px] text-slate-500 leading-relaxed italic">{t("burnout.tip")}</p>
                 </>
             )}
         </div>
@@ -418,7 +418,7 @@ function EmptyState({ t, onGoToEntries }) {
                 <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
             </svg>
             <p class="text-slate-600 font-semibold text-sm mb-1">{t("reports.noEntries")}</p>
-            <p class="text-slate-400 text-xs leading-relaxed mb-5">{t("reports.emptyPrompt")}</p>
+            <p class="text-slate-500 text-xs leading-relaxed mb-5">{t("reports.emptyPrompt")}</p>
             <button type="button" onClick={onGoToEntries}
                 class="bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-slate-700 transition-colors">
                 {t("reports.goToEntries")}
@@ -432,7 +432,7 @@ function EmptyPeriodState({ period, t }) {
     const periodLabel = period === "7d" ? t("reports.period7d") : t("reports.period30d");
     return (
         <div class="bg-white rounded-2xl p-6 shadow-sm text-center mt-2">
-            <p class="text-slate-400 text-sm">{t("reports.noEntriesInPeriod").replace("{period}", periodLabel)}</p>
+            <p class="text-slate-500 text-sm">{t("reports.noEntriesInPeriod").replace("{period}", periodLabel)}</p>
         </div>
     );
 }
@@ -524,7 +524,7 @@ function ReportsPanel({ entries, t, getDisplayName, emociones, onGoToEntries }) 
                     ) : (
                         <div class="bg-white rounded-2xl p-4 shadow-sm mb-4">
                             <h3 class="text-sm font-bold text-slate-600 mb-1">{t("reports.tagDist")}</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">{t("reports.noTagsNote")}</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">{t("reports.noTagsNote")}</p>
                         </div>
                     )}
 

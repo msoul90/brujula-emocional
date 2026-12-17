@@ -57,7 +57,7 @@ const CloseX = () => (
 /** @param {{ t: import('./types.js').TFn, dark: boolean, onDismiss: () => void }} props */
 function QuizHeader({ t, dark, onDismiss }) {
     const titleC = dark ? "text-slate-100" : "text-slate-800";
-    const closeC = dark ? "bg-slate-700 text-slate-400 hover:bg-slate-600" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
+    const closeC = dark ? "bg-slate-700 text-slate-500 hover:bg-slate-600" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
     return (
         <div class="flex items-center justify-between mb-8">
             <h2 class={`text-xl font-black ${titleC}`}>{t("quiz.title")}</h2>
@@ -73,7 +73,7 @@ function QuizHeader({ t, dark, onDismiss }) {
 function QuizStep({ t, dark, step, historyLen, onPickOption, onBack, onSwitchToBody }) {
     const questionC   = dark ? "text-slate-100" : "text-slate-800";
     const optionC     = dark ? "bg-slate-800 text-slate-200 border-slate-700 hover:border-blue-400" : "bg-white text-slate-700 border-transparent hover:border-blue-300";
-    const backC       = dark ? "text-slate-400 hover:text-slate-200" : "text-slate-400 hover:text-slate-600";
+    const backC       = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
     const toBodyC     = dark ? "text-slate-300 border-slate-600 hover:border-slate-400 hover:bg-slate-800" : "text-slate-500 border-slate-300 hover:border-slate-400 hover:bg-slate-50";
     const inactiveDot = dark ? "bg-slate-700" : "bg-slate-200";
     return (
@@ -117,7 +117,7 @@ function QuizStep({ t, dark, step, historyLen, onPickOption, onBack, onSwitchToB
 function QuizResult({ t, dark, emotions, getDisplayName, onRestart, onDismiss }) {
     const titleC   = dark ? "text-slate-300" : "text-slate-500";
     const restartC = dark ? "bg-slate-800 text-slate-200 hover:bg-slate-700" : "bg-slate-100 text-slate-700 hover:bg-slate-200";
-    const closeC   = dark ? "text-slate-400 hover:text-slate-200" : "text-slate-400 hover:text-slate-600";
+    const closeC   = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
     return (
         <div>
             <p class={`text-[11px] font-black ${titleC} uppercase tracking-widest mb-4`}>{t("quiz.resultTitle")}</p>

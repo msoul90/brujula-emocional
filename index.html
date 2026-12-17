@@ -51,6 +51,10 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 mt-1">
+            <button id="header-help-btn" type="button" data-crisis-open
+                    class="header-help-btn text-sm font-bold px-3 py-2.5 rounded-2xl transition-colors whitespace-nowrap">
+                <span id="header-help-label">Ayuda</span>
+            </button>
             <button id="install-app-button" class="hidden bg-slate-800 text-white text-[11px] font-bold px-3 py-2 rounded-xl hover:bg-slate-700 transition-colors whitespace-nowrap" type="button">
                 Instalar app
             </button>
@@ -92,7 +96,7 @@
                 </div>
                 <hr class="border-slate-200 my-2" aria-hidden="true">
                 <div id="auth-section"></div>
-                <p id="app-version-display" class="text-[10px] text-slate-400 text-right mt-2 select-none"></p>
+                <p id="app-version-display" class="text-[10px] text-slate-500 text-right mt-2 select-none"></p>
             </div>
             </div>
         </div>
@@ -108,15 +112,15 @@
         <div class="sticky top-0 z-40 px-4 pt-2 pb-3 bg-body">
             <label for="search" id="search-label" class="sr-only">Buscar emoción</label>
             <div class="relative group">
-                <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
                 <input type="text" id="search" placeholder="¿Qué sientes hoy? (ej. Ansiedad, Placer...)"
-                       class="w-full pl-12 pr-4 py-4 rounded-2xl border-none shadow-lg focus:ring-4 focus:ring-blue-500/20 outline-none text-slate-700">
+                       class="w-full pl-12 pr-4 py-4 rounded-2xl border-none shadow-lg focus:ring-4 focus:ring-blue-500/20 outline-none text-slate-700 placeholder:text-slate-500">
             </div>
         </div>
 
         <div class="px-4">
             <section id="recent-section" class="mb-6 hidden" aria-live="polite">
-                <h2 id="recent-title" class="text-sm font-medium text-slate-400 mb-3">Vistas recientemente</h2>
+                <h2 id="recent-title" class="text-sm font-medium text-slate-600 mb-3">Vistas recientemente</h2>
                 <div id="recent-grid" class="flex gap-3 overflow-x-auto hide-scroll pb-2 pr-1"></div>
             </section>
 
@@ -128,11 +132,11 @@
     <div id="tab-checkin" class="tab-panel hidden px-4 pt-2">
         <div class="crisis-trigger w-full mb-4 py-4 px-5 rounded-2xl shadow-sm flex items-center justify-between gap-3">
             <div>
-                <p id="crisis-trigger-title" class="font-bold text-rose-700 text-sm">¿Estás desbordado/a?</p>
-                <p id="crisis-trigger-sub" class="text-rose-400 text-xs mt-1">Tres pasos para recuperar el piso</p>
+                <p id="crisis-trigger-title" class="font-bold text-rose-800 text-sm">¿Sientes que todo te desborda?</p>
+                <p id="crisis-trigger-sub" class="text-rose-700 text-xs mt-1">Tres pasos para recuperar el piso</p>
             </div>
             <button id="crisis-trigger-btn" type="button"
-                class="shrink-0 bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-xl hover:bg-rose-700 transition-colors whitespace-nowrap">
+                class="shrink-0 bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl hover:bg-rose-800 transition-colors whitespace-nowrap">
                 <span id="crisis-trigger-btn-label">Necesito ayuda ahora</span>
             </button>
         </div>
@@ -140,7 +144,7 @@
         <button id="quiz-trigger" type="button" class="quiz-trigger w-full mb-6 text-left py-4 px-5 bg-white rounded-2xl shadow-sm flex items-center justify-between gap-3 hover:shadow-md transition-all">
             <div>
                 <p id="quiz-trigger-title" class="font-bold text-slate-700 text-sm">¿No sabes lo que sientes?</p>
-                <p id="quiz-trigger-sub" class="text-slate-400 text-xs mt-1">Descúbrelo en 3 preguntas</p>
+                <p id="quiz-trigger-sub" class="text-slate-500 text-xs mt-1">Descúbrelo en 3 preguntas</p>
             </div>
             <svg class="w-5 h-5 text-indigo-300 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
         </button>
@@ -150,7 +154,7 @@
         <div id="checkin-emotion-section" class="hidden">
             <div class="flex items-center justify-between mb-3">
                 <span id="checkin-selected-label" class="text-sm font-bold text-slate-600"></span>
-                <button id="checkin-reset-btn" type="button" class="text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">Ver todas</button>
+                <button id="checkin-reset-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-600 transition-colors">Ver todas</button>
             </div>
             <div id="checkin-filtered-grid" class="grid grid-cols-1 gap-3 pb-4"></div>
         </div>
@@ -164,7 +168,7 @@
                 <span id="diary-subtab-entradas-label">Entradas</span>
             </button>
             <button id="diary-subtab-resumen" type="button" data-diary-subtab="resumen"
-                class="diary-subtab flex-1 py-3 text-sm font-bold text-slate-400 border-b-2 border-transparent -mb-px transition-colors">
+                class="diary-subtab flex-1 py-3 text-sm font-bold text-slate-500 border-b-2 border-transparent -mb-px transition-colors">
                 <span id="diary-subtab-resumen-label">Resumen</span>
             </button>
         </div>
@@ -187,20 +191,20 @@
                 class="nav-tab nav-active flex-1 flex flex-col items-center justify-center py-2 gap-0.5 transition-colors"
                 aria-current="page">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            <span id="nav-label-emociones" class="text-[10px] font-bold">Emociones</span>
+            <span id="nav-label-emociones" class="text-xs font-bold">Emociones</span>
         </button>
         <button id="nav-checkin" type="button" data-tab="checkin"
-                class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-400 transition-colors">
+                class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500 transition-colors">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-            <span id="nav-label-checkin" class="text-[10px] font-bold">¿Qué siento?</span>
+            <span id="nav-label-checkin" class="text-xs font-bold">¿Qué siento?</span>
         </button>
         <button id="nav-diario" type="button" data-tab="diario"
-                class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-400 transition-colors">
+                class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500 transition-colors">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-            <span id="nav-label-diario" class="text-[10px] font-bold">Diario</span>
+            <span id="nav-label-diario" class="text-xs font-bold">Diario</span>
         </button>
         <button id="nav-mapa" type="button" data-tab="mapa"
-                class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-400 transition-colors">
+                class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-slate-500 transition-colors">
             <svg class="w-6 h-6" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="4.5" r="2.2" fill="currentColor"/>
                 <circle cx="4"   cy="19"  r="2.2" fill="currentColor"/>
@@ -211,16 +215,16 @@
                 <line x1="13.6" y1="14.9" x2="18.4" y2="17.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                 <line x1="10.9" y1="5.8"  x2="5.4"  y2="17"   stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
             </svg>
-            <span id="nav-label-mapa" class="text-[10px] font-bold">Mapa</span>
+            <span id="nav-label-mapa" class="text-xs font-bold">Mapa</span>
         </button>
     </nav>
 
     <dialog id="crisis-panel" aria-labelledby="crisis-heading">
         <div class="max-w-lg mx-auto p-6 pb-16">
             <div class="flex items-center justify-between mb-2">
-                <h2 id="crisis-heading" class="sr-only">Flujo de apoyo emocional</h2>
+                <h2 id="crisis-heading" class="text-sm font-bold text-slate-600">Apoyo para un momento difícil</h2>
                 <button id="crisis-panel-close" type="button"
-                    class="ml-auto text-slate-400 hover:text-slate-600 transition-colors p-1"
+                    class="ml-auto text-slate-500 hover:text-slate-700 transition-colors p-1"
                     aria-label="Cerrar">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
                 </button>
