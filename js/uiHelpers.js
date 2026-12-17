@@ -42,3 +42,43 @@ export function filterMaskedEmotions(relaciones, emocionNombre, emociones) {
         .map((r) => emociones.find((em) => em.nombre === r.to))
         .filter(Boolean);
 }
+
+/**
+ * Compass reading order of the mood quadrants: top-left, top-right,
+ * bottom-left, bottom-right. Matches the emotion map's quadrant view.
+ * @type {readonly string[]}
+ */
+export const COMPASS_ORDER = ["agitado", "bien", "triste", "confundido"];
+
+/**
+ * Groups emotions by mood category, in compass order. Inside a group the
+ * category's own emotion order is kept. Emotions that belong to no category
+ * are returned in a trailing group with `cat: null`, so none ever disappears.
+ * Empty groups are dropped unless `keepEmpty` is true.
+ * @template {{ nombre: string }} E
+ * @template {{ key: string, emotions: string[] }} C
+ * @param {E[]} emociones
+ * @param {C[]} moodCategories
+ * @param {{ keepEmpty?: boolean }} [opts]
+ * @returns {Array<{ cat: C | null, emotions: E[] }>}
+ */
+export function groupEmotionsByMood(emociones, moodCategories, { keepEmpty = false } = {}) {
+    const byName = new Map(emociones.map((e) => [e.nombre, e]));
+    const placed = new Set();
+    const rank = (/** @type {C} */ c) => {
+        const i = COMPASS_ORDER.indexOf(c.key);
+        return i === -1 ? COMPASS_ORDER.length : i;
+    };
+    const groups = [...moodCategories]
+        .sort((a, b) => rank(a) - rank(b))
+        .map((cat) => {
+            const emotions = /** @type {E[]} */ (cat.emotions
+                .map((nombre) => byName.get(nombre))
+                .filter((e) => e && !placed.has(e.nombre)));
+            for (const e of emotions) placed.add(e.nombre);
+            return { cat: /** @type {C | null} */ (cat), emotions };
+        });
+    const rest = emociones.filter((e) => !placed.has(e.nombre));
+    if (rest.length) groups.push({ cat: null, emotions: rest });
+    return keepEmpty ? groups : groups.filter((g) => g.emotions.length > 0);
+}

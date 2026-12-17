@@ -113,8 +113,8 @@ The `diario` tab has two subtabs: `entradas` (entry list, in `js/diary.jsx`) and
 
 | File | Role |
 | --- | --- |
-| `js/ui.jsx` | Renders emotion cards, modal, and check-in tab; handles search and keyboard/click events |
-| `js/uiHelpers.js` | Pure UI helpers: `filterEmotions`, `shortRecentLabel` |
+| `js/ui.jsx` | Renders the home screen (mood compass + emotion tiles grouped by mood, via `groupEmotionsByMood`), the detail modal and the check-in tab; handles search and keyboard/click events |
+| `js/uiHelpers.js` | Pure UI helpers: `filterEmotions`, `shortRecentLabel`, `groupEmotionsByMood`, `COMPASS_ORDER` (quadrant order shared with the emotion map) |
 | `js/diary.jsx` | Emotional diary — CRUD in localStorage + cloud sync, Preact render |
 | `js/quiz.jsx` | 3-question emotion identification quiz |
 | `js/crisis.jsx` | 3-step crisis support flow |

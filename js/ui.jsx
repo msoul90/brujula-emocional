@@ -5,7 +5,7 @@ import { getReadableTextColor } from "./utils.js";
 import { buildEmotionCanvas } from "./emotionCanvas.js";
 import { get, set } from "./store.js";
 import { getRecentEmotions, setRecentEmotions } from "./persistence.js";
-import { shortRecentLabel, filterEmotions, filterMaskedEmotions } from "./uiHelpers.js";
+import { shortRecentLabel, filterEmotions, filterMaskedEmotions, groupEmotionsByMood } from "./uiHelpers.js";
 import { emit, on } from "./bus.js";
 
 async function shareEmotionCard(canvas, filename) {
@@ -57,6 +57,91 @@ function EmotionCard({ e, getDisplayName, t, onSelect }) {
                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
             </svg>
         </button>
+    );
+}
+
+// ── Home: mood compass + grouped emotion tiles ────────────────────────────────
+
+/** Needle angle (deg, clockwise from north) for each quadrant, in COMPASS_ORDER. */
+const NEEDLE_ANGLE = { agitado: -45, bien: 45, triste: -135, confundido: 135 };
+
+/** Content sits toward each quadrant's outer corner, leaving the centre for the needle. */
+const QUADRANT_ALIGN = {
+    agitado:    "items-start justify-start text-left",
+    bien:       "items-end justify-start text-right",
+    triste:     "items-start justify-end text-left",
+    confundido: "items-end justify-end text-right",
+};
+
+/** @param {import('./types.js').TFn} t @param {number} n */
+function countLabel(t, n) {
+    return n === 1 ? t("compass.countOne") : t("compass.count").replace("{n}", String(n));
+}
+
+function CompassNeedle({ angle }) {
+    return (
+        <span class="compass-hub absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-surface border border-line shadow-sm flex items-center justify-center pointer-events-none"
+            aria-hidden="true">
+            <svg class="compass-needle w-8 h-8" viewBox="0 0 32 32" style={`transform:rotate(${angle}deg)`}>
+                <polygon points="16,3 19,16 16,17.5 13,16" fill="#FF7D6B"/>
+                <polygon points="16,29 19,16 16,14.5 13,16" class="compass-needle-tail"/>
+                <circle cx="16" cy="16" r="2" class="compass-needle-pin"/>
+            </svg>
+        </span>
+    );
+}
+
+/**
+ * 2×2 index of the four moods. Tapping a quadrant turns the needle toward it
+ * and jumps to that group; quadrants with no matching emotion are disabled.
+ */
+function MoodCompass({ groups, activeMood, t, onPick }) {
+    return (
+        <nav class="mood-compass relative grid grid-cols-2 gap-1.5 p-1.5 rounded-3xl bg-surface border border-line mb-6"
+            aria-label={t("compass.label")}>
+            {groups.map(({ cat, emotions }) => (
+                <button key={cat.key} type="button" data-mood={cat.key}
+                    class={`compass-quadrant h-24 p-4 rounded-2xl flex flex-col ${QUADRANT_ALIGN[cat.key] ?? ""}`}
+                    style={`--mood-light-bg:${cat.color}; --mood-light-ink:${cat.ink}`}
+                    disabled={!emotions.length}
+                    aria-current={activeMood === cat.key ? "true" : undefined}
+                    onClick={() => onPick(cat.key)}>
+                    <span class="text-title font-bold">{t(cat.labelKey)}</span>
+                    <span class="text-caption font-medium">{countLabel(t, emotions.length)}</span>
+                </button>
+            ))}
+            <CompassNeedle angle={NEEDLE_ANGLE[activeMood] ?? 0} />
+        </nav>
+    );
+}
+
+function EmotionTile({ e, getDisplayName, onSelect }) {
+    return (
+        <button type="button"
+            class="emotion-tile w-full min-h-[4.5rem] p-4 rounded-2xl flex items-end text-left text-body font-bold"
+            style={`--ec:${e.color}; --et:${e.text}`}
+            onClick={(ev) => onSelect(e, ev.currentTarget)}>
+            {getDisplayName(e.nombre)}
+        </button>
+    );
+}
+
+function MoodSection({ cat, emotions, t, getDisplayName, onSelect }) {
+    const id = `mood-${cat ? cat.key : "otras"}`;
+    return (
+        <section id={id} class="mood-section mb-8 scroll-mt-24" aria-labelledby={`${id}-title`}>
+            <h2 id={`${id}-title`} tabIndex={-1} class="flex items-center gap-2 text-title font-bold text-ink mb-3 outline-none">
+                {cat && <span class="w-3 h-3 rounded-full shrink-0" style={`background-color:${cat.color}`} aria-hidden="true" />}
+                {cat ? t(cat.labelKey) : t("compass.other")}
+            </h2>
+            <ul class="grid grid-cols-2 gap-2">
+                {emotions.map((e) => (
+                    <li key={e.nombre}>
+                        <EmotionTile e={e} getDisplayName={getDisplayName} onSelect={onSelect} />
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
 
@@ -221,7 +306,7 @@ function DiaryInlineForm({ t, onSave, onCancel }) {
                 {t("diary.noteLabel")}
             </label>
             <textarea id="diary-inline-note" rows={2} placeholder={t("diary.notePlaceholder")}
-                class="w-full bg-sunken border border-line rounded-xl p-3 text-small text-ink-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
+                class="w-full bg-sunken border border-line rounded-xl p-3 text-small text-ink-2 resize-none focus:outline-none focus:ring-2 focus:ring-accent/40 mb-3" />
             <div class="mb-3">
                 <p class="text-caption font-medium text-subtle mb-2">{t("diary.tagLabel")}</p>
                 <div class="flex flex-wrap gap-1.5">
@@ -266,6 +351,9 @@ export function createUI({
     let scrollCleanup   = null;
     let activeCheckinCat = null;
     let searchDebounceId = null;
+    /** Mood the compass needle points to (last quadrant picked). */
+    let activeMood = null;
+    let lastFilter = "";
 
     on("emotion:select", ({ nombre }) => {
         const e = emociones.find((em) => em.nombre === nombre);
@@ -316,16 +404,36 @@ export function createUI({
         );
     }
 
+    /** @param {string} moodKey */
+    function goToMood(moodKey) {
+        activeMood = moodKey;
+        renderEmociones(lastFilter);
+        const section = document.getElementById(`mood-${moodKey}`);
+        if (!section) return;
+        const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        document.getElementById(`mood-${moodKey}-title`)?.focus({ preventScroll: true });
+    }
+
     function renderEmociones(filter = "") {
         const grid = document.getElementById("emotion-grid");
         if (!grid) return;
+        lastFilter = filter;
         const visible = filterEmotions(emociones, filter, getDisplayName, getEmotionField);
+        const onSelect = (emotion, el) => { set("lastFocusedCard", el); showDetail(emotion); };
+
+        const compassEl = document.getElementById("mood-compass");
+        if (compassEl && moodCategories.length) {
+            const compassGroups = groupEmotionsByMood(visible, moodCategories, { keepEmpty: true })
+                .filter((g) => g.cat !== null);
+            render(<MoodCompass groups={compassGroups} activeMood={activeMood} t={t} onPick={goToMood} />, compassEl);
+        }
 
         render(
             <>
-                {visible.map((e) => (
-                    <EmotionCard key={e.nombre} e={e} getDisplayName={getDisplayName} t={t}
-                        onSelect={(emotion, el) => { set("lastFocusedCard", el); showDetail(emotion); }} />
+                {groupEmotionsByMood(visible, moodCategories).map(({ cat, emotions }) => (
+                    <MoodSection key={cat ? cat.key : "otras"} cat={cat} emotions={emotions} t={t}
+                        getDisplayName={getDisplayName} onSelect={onSelect} />
                 ))}
                 {!visible.length && (
                     <div class="search-empty-state bg-surface rounded-2xl p-5 text-center shadow-sm border border-line">

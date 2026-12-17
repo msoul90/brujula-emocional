@@ -120,6 +120,14 @@ export const es = {
         panelLabel:   "Descubre qué sientes",
     },
 
+    // ── Home compass ──────────────────────────────────────────────────────────
+    compass: {
+        label:    "Estados de ánimo",
+        count:    "{n} emociones",
+        countOne: "1 emoción",
+        other:    "Otras",
+    },
+
     // ── Crisis ────────────────────────────────────────────────────────────────
     crisis: {
         triggerTitle:  "¿Sientes que todo te desborda?",
