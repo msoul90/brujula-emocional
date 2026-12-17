@@ -1,5 +1,5 @@
 // Actualizar CACHE_NAME al desplegar cambios en assets cacheados.
-const CACHE_NAME = "brujula-emocional-e1d6fb48";
+const CACHE_NAME = "brujula-emocional-b88da9cd";
 
 const APP_SHELL = [
   "./",
