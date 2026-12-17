@@ -100,7 +100,7 @@ export const es = {
     quiz: {
         trigger:      "¿No sabes lo que sientes?",
         triggerSub:   "Descúbrelo en 3 preguntas",
-        title:        "¿Qué siento?",
+        title:        "Descubre qué sientes",
         q1:           "¿Cómo sientes tu cuerpo ahora mismo?",
         q1a:          "Activado, tenso o acelerado",
         q1b:          "Quieto, pesado o tranquilo",

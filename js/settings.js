@@ -137,17 +137,17 @@ function AuthSection({ email, t, onSignIn, onSignOut }) {
         const signOutLabel = isSigningOut ? t("auth.signingOut") : t("auth.signOutButton");
 
         return h("div", { class: "min-w-[15rem]" },
-            h("p", { class: "text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-2" }, t("auth.sectionTitle")),
+            h("p", { class: "text-[10px] font-semibold text-subtle uppercase tracking-wide mb-2" }, t("auth.sectionTitle")),
             h("div", { class: "flex items-center gap-1.5 mb-1" },
                 h("span", { class: "w-2 h-2 rounded-full bg-emerald-500 shrink-0", "aria-hidden": "true" }),
                 h("p", { class: "text-[11px] text-emerald-600 font-semibold" }, t("auth.cloudBackupOn"))
             ),
-            h("p", { class: "text-[11px] text-slate-500 mb-3 truncate" }, email),
+            h("p", { class: "text-[11px] text-subtle mb-3 truncate" }, email),
             h("button", {
                 type: "button",
                 onClick: handleSignOutClick,
                 disabled: isSigningOut,
-                class: "auth-signout-btn w-full text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 py-2.5 rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+                class: "auth-signout-btn w-full text-sm font-medium text-muted bg-fill hover:bg-fill-strong py-2.5 rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
             }, signOutLabel),
             signOutError && h("p", { class: "text-xs text-rose-500 mt-1" }, t("auth.signOutError"))
         );
@@ -197,8 +197,8 @@ function AuthSection({ email, t, onSignIn, onSignOut }) {
     const btnLabel = status === "sending" ? t("auth.sending") : t("auth.sendLinkButton");
 
     return h("div", { class: "min-w-[15rem]" },
-        h("p", { class: "text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1.5" }, t("auth.sectionTitle")),
-        h("p", { class: "text-[11px] text-slate-500 mb-2.5" }, t("auth.cloudBackupOff")),
+        h("p", { class: "text-[10px] font-semibold text-subtle uppercase tracking-wide mb-1.5" }, t("auth.sectionTitle")),
+        h("p", { class: "text-[11px] text-subtle mb-2.5" }, t("auth.cloudBackupOff")),
         h("form", { onSubmit: handleSubmit, class: "flex flex-col gap-2" },
             h("input", {
                 type: "email",
@@ -206,7 +206,7 @@ function AuthSection({ email, t, onSignIn, onSignOut }) {
                 value: inputEmail,
                 onInput: (/** @type {any} */ e) => setInputEmail(e.target.value),
                 placeholder: t("auth.emailPlaceholder"),
-                class: "auth-email-input w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-violet-300",
+                class: "auth-email-input w-full text-sm px-3 py-2.5 rounded-xl border border-line bg-sunken text-ink-2 placeholder:text-subtle outline-none focus:ring-2 focus:ring-violet-300",
                 disabled: status === "sending",
             }),
             h("button", {

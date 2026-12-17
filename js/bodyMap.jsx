@@ -140,16 +140,16 @@ function ZoneChips({ zones, selectedZones, t, onRemove }) {
     );
 }
 
-/** @param {{ matching: Emotion[], selectedZones: Set<string>, dark: boolean, t: TFn, getDisplayName: GetDisplayNameFn, onSelect: ShowDetailFn, onDismiss: () => void }} props */
-function ResultSection({ matching, selectedZones, dark, t, getDisplayName, onSelect, onDismiss }) {
-    const emptyC = "text-slate-500";
+/** @param {{ matching: Emotion[], selectedZones: Set<string>, t: TFn, getDisplayName: GetDisplayNameFn, onSelect: ShowDetailFn, onDismiss: () => void }} props */
+function ResultSection({ matching, selectedZones, t, getDisplayName, onSelect, onDismiss }) {
+    const emptyC = "text-subtle";
     if (selectedZones.size === 0) {
         return <p class={`text-sm text-center ${emptyC} py-3 px-2`}>{t("body.tapPrompt")}</p>;
     }
     if (matching.length === 0) {
         return <p class={`text-sm text-center ${emptyC} py-3 px-2`}>{t("body.noMatch")}</p>;
     }
-    const titleC = dark ? "text-slate-300" : "text-slate-500";
+    const titleC = "text-subtle";
     return (
         <div>
             <p class={`text-[11px] font-black ${titleC} uppercase tracking-widest mb-3`}>{t("body.resultTitle")}</p>
@@ -169,17 +169,17 @@ function ResultSection({ matching, selectedZones, dark, t, getDisplayName, onSel
 }
 
 /**
- * @param {{ t: TFn, dark: boolean, zones: BodyZone[], rects: Record<string, ZoneRect[]>, selectedZones: Set<string>, mode: string, matching: Emotion[], lineColor: string, bodyFill: string, getDisplayName: GetDisplayNameFn, onClose: () => void, onModeChange: (mode: string) => void, onZoneClick: (ev: MouseEvent) => void, onRemoveZone: (id: string) => void, onClear: () => void, onSwitchToQuiz: () => void, onDismiss: () => void, onSelectEmotion: ShowDetailFn }} props
+ * @param {{ t: TFn, zones: BodyZone[], rects: Record<string, ZoneRect[]>, selectedZones: Set<string>, mode: string, matching: Emotion[], lineColor: string, bodyFill: string, getDisplayName: GetDisplayNameFn, onClose: () => void, onModeChange: (mode: string) => void, onZoneClick: (ev: MouseEvent) => void, onRemoveZone: (id: string) => void, onClear: () => void, onSwitchToQuiz: () => void, onDismiss: () => void, onSelectEmotion: ShowDetailFn }} props
  */
-function BodyMapPanel({ t, dark, zones, rects, selectedZones, mode, matching, lineColor, bodyFill,
+function BodyMapPanel({ t, zones, rects, selectedZones, mode, matching, lineColor, bodyFill,
     getDisplayName, onClose, onModeChange, onZoneClick, onRemoveZone, onClear, onSwitchToQuiz, onDismiss, onSelectEmotion }) {
-    const activeC   = dark ? "bg-slate-600 text-slate-100" : "bg-slate-800 text-white";
-    const inactiveC = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
-    const clearBtnC = dark ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
-    const toQuizC   = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
-    const headerC   = dark ? "text-slate-100" : "text-slate-800";
-    const closeRingC = dark ? "bg-slate-700 text-slate-500 hover:bg-slate-600" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
-    const toggleBgC = dark ? "bg-slate-800" : "bg-slate-100";
+    const activeC   = "bg-inverse text-on-inverse";
+    const inactiveC = "text-subtle hover:text-ink-2";
+    const clearBtnC = "bg-fill text-subtle hover:bg-fill-strong";
+    const toQuizC   = "text-subtle hover:text-ink-2";
+    const headerC   = "text-ink";
+    const closeRingC = "bg-fill text-subtle hover:bg-fill-strong";
+    const toggleBgC = "bg-fill";
 
     const svgInner = buildSvgInner(zones, rects, selectedZones, lineColor, bodyFill, t);
 
@@ -216,7 +216,7 @@ function BodyMapPanel({ t, dark, zones, rects, selectedZones, mode, matching, li
 
             <ZoneChips zones={zones} selectedZones={selectedZones} t={t} onRemove={onRemoveZone} />
 
-            <ResultSection matching={matching} selectedZones={selectedZones} dark={dark}
+            <ResultSection matching={matching} selectedZones={selectedZones}
                 t={t} getDisplayName={getDisplayName} onSelect={onSelectEmotion} onDismiss={onDismiss} />
 
             {selectedZones.size > 0 && (
@@ -266,7 +266,7 @@ export function createBodyMap({ emociones, getDisplayName, t, onDismiss, onSwitc
 
         render(
             <BodyMapPanel
-                t={t} dark={dark} zones={zones} rects={rects}
+                t={t} zones={zones} rects={rects}
                 selectedZones={selectedZones} mode={mode}
                 matching={getMatchingEmotions()}
                 lineColor={lineColor} bodyFill={bodyFill}

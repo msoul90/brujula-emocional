@@ -1,7 +1,6 @@
 // @ts-check
 import { render } from "preact";
 import { createBodyMap } from "./bodyMap.jsx";
-import { isDarkMode } from "./utils.js";
 import { emit } from "./bus.js";
 import { DEFAULT_TAB } from "./constants.js";
 
@@ -54,10 +53,10 @@ const CloseX = () => (
     </svg>
 );
 
-/** @param {{ t: import('./types.js').TFn, dark: boolean, onDismiss: () => void }} props */
-function QuizHeader({ t, dark, onDismiss }) {
-    const titleC = dark ? "text-slate-100" : "text-slate-800";
-    const closeC = dark ? "bg-slate-700 text-slate-500 hover:bg-slate-600" : "bg-slate-100 text-slate-500 hover:bg-slate-200";
+/** @param {{ t: import('./types.js').TFn, onDismiss: () => void }} props */
+function QuizHeader({ t, onDismiss }) {
+    const titleC = "text-ink";
+    const closeC = "bg-fill text-subtle hover:bg-fill-strong";
     return (
         <div class="flex items-center justify-between mb-8">
             <h2 class={`text-xl font-black ${titleC}`}>{t("quiz.title")}</h2>
@@ -69,13 +68,13 @@ function QuizHeader({ t, dark, onDismiss }) {
     );
 }
 
-/** @param {{ t: import('./types.js').TFn, dark: boolean, step: QuizStepData, historyLen: number, onPickOption: (opt: QuizOption) => void, onBack: () => void, onSwitchToBody: () => void }} props */
-function QuizStep({ t, dark, step, historyLen, onPickOption, onBack, onSwitchToBody }) {
-    const questionC   = dark ? "text-slate-100" : "text-slate-800";
-    const optionC     = dark ? "bg-slate-800 text-slate-200 border-slate-700 hover:border-blue-400" : "bg-white text-slate-700 border-transparent hover:border-blue-300";
-    const backC       = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
-    const toBodyC     = dark ? "text-slate-300 border-slate-600 hover:border-slate-400 hover:bg-slate-800" : "text-slate-500 border-slate-300 hover:border-slate-400 hover:bg-slate-50";
-    const inactiveDot = dark ? "bg-slate-700" : "bg-slate-200";
+/** @param {{ t: import('./types.js').TFn, step: QuizStepData, historyLen: number, onPickOption: (opt: QuizOption) => void, onBack: () => void, onSwitchToBody: () => void }} props */
+function QuizStep({ t, step, historyLen, onPickOption, onBack, onSwitchToBody }) {
+    const questionC   = "text-ink";
+    const optionC     = "bg-surface text-ink-2 border-transparent dark:border-line hover:border-blue-300 dark:hover:border-blue-400";
+    const backC       = "text-subtle hover:text-ink-2";
+    const toBodyC     = "text-subtle border-line-strong hover:bg-fill";
+    const inactiveDot = "bg-fill-strong";
     return (
         <div>
             <div class="flex gap-2 mb-8" aria-hidden="true">
@@ -112,12 +111,12 @@ function QuizStep({ t, dark, step, historyLen, onPickOption, onBack, onSwitchToB
 }
 
 /**
- * @param {{ t: import('./types.js').TFn, dark: boolean, emotions: import('./data/emotions.js').Emotion[], getDisplayName: import('./types.js').GetDisplayNameFn, onRestart: () => void, onDismiss: () => void }} props
+ * @param {{ t: import('./types.js').TFn, emotions: import('./data/emotions.js').Emotion[], getDisplayName: import('./types.js').GetDisplayNameFn, onRestart: () => void, onDismiss: () => void }} props
  */
-function QuizResult({ t, dark, emotions, getDisplayName, onRestart, onDismiss }) {
-    const titleC   = dark ? "text-slate-300" : "text-slate-500";
-    const restartC = dark ? "bg-slate-800 text-slate-200 hover:bg-slate-700" : "bg-slate-100 text-slate-700 hover:bg-slate-200";
-    const closeC   = dark ? "text-slate-500 hover:text-slate-200" : "text-slate-500 hover:text-slate-600";
+function QuizResult({ t, emotions, getDisplayName, onRestart, onDismiss }) {
+    const titleC   = "text-subtle";
+    const restartC = "bg-fill text-ink-2 hover:bg-fill-strong";
+    const closeC   = "text-subtle hover:text-ink-2";
     return (
         <div>
             <p class={`text-[11px] font-black ${titleC} uppercase tracking-widest mb-4`}>{t("quiz.resultTitle")}</p>
@@ -125,7 +124,7 @@ function QuizResult({ t, dark, emotions, getDisplayName, onRestart, onDismiss })
                 {emotions.map((e) => (
                     <button key={e.nombre} type="button"
                         class="quiz-result-card w-full text-left p-4 rounded-2xl flex items-center gap-4 hover:shadow-md transition-all"
-                        style={`border-left:6px solid ${e.color}; background:${e.color}${dark ? "22" : "15"}`}
+                        style={`--ec:${e.color}; border-left:6px solid ${e.color}`}
                         onClick={() => { emit("emotion:select", { nombre: e.nombre }); }}>
                         <span class="font-bold" style={`color:${e.text}`}>{getDisplayName(e.nombre)}</span>
                         <svg class="ml-auto w-4 h-4 opacity-60 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={`color:${e.text}`}><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
@@ -174,12 +173,11 @@ export function createQuiz({ emociones, getDisplayName, t }) {
 
     function rerender() {
         if (!contentEl) return;
-        const dark = isDarkMode();
         if (showingResult) {
             render(
                 <div>
-                    <QuizHeader t={t} dark={dark} onDismiss={dismiss} />
-                    <QuizResult t={t} dark={dark} emotions={resultEmotions}
+                    <QuizHeader t={t} onDismiss={dismiss} />
+                    <QuizResult t={t} emotions={resultEmotions}
                         getDisplayName={getDisplayName}
                         onRestart={() => { history = []; currentStepKey = "q1"; showingResult = false; resultEmotions = []; rerender(); }}
                         onDismiss={dismiss} />
@@ -189,8 +187,8 @@ export function createQuiz({ emociones, getDisplayName, t }) {
         } else {
             render(
                 <div>
-                    <QuizHeader t={t} dark={dark} onDismiss={dismiss} />
-                    <QuizStep t={t} dark={dark} step={/** @type {Record<string, QuizStepData>} */ (QUIZ_STEPS)[currentStepKey]}
+                    <QuizHeader t={t} onDismiss={dismiss} />
+                    <QuizStep t={t} step={/** @type {Record<string, QuizStepData>} */ (QUIZ_STEPS)[currentStepKey]}
                         historyLen={history.length}
                         onPickOption={pickOption}
                         onBack={() => { currentStepKey = history.pop() ?? "q1"; rerender(); }}

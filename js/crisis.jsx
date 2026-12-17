@@ -11,12 +11,12 @@ export const HELPLINE_DIRECTORY_URL = "https://findahelpline.com";
 function Progress({ t, step }) {
     return (
         <div class="flex items-center justify-between mb-5">
-            <span class="text-xs font-bold text-slate-500">
+            <span class="text-xs font-bold text-subtle">
                 {t("crisis.step")} {step} {t("crisis.of")} {TOTAL_STEPS}
             </span>
             <div class="flex gap-1.5" aria-hidden="true">
                 {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((stepNo) => (
-                    <div key={`progress-${stepNo}`} class={`h-1.5 w-8 rounded-full ${stepNo <= step ? "bg-slate-800" : "bg-slate-200"}`} />
+                    <div key={`progress-${stepNo}`} class={`h-1.5 w-8 rounded-full ${stepNo <= step ? "bg-inverse" : "bg-fill-strong"}`} />
                 ))}
             </div>
         </div>
@@ -55,11 +55,11 @@ function Step1({ t, onNext }) {
     return (
         <div>
             <div class="mb-8">
-                <h3 class="text-2xl font-black text-slate-800 mb-3">{t("crisis.step1Title")}</h3>
-                <p class="text-slate-600 leading-relaxed">{t("crisis.step1Body")}</p>
+                <h3 class="text-2xl font-black text-ink mb-3">{t("crisis.step1Title")}</h3>
+                <p class="text-muted leading-relaxed">{t("crisis.step1Body")}</p>
             </div>
             <button id="crisis-next-btn" type="button" onClick={onNext}
-                class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold text-sm hover:bg-slate-700 transition-colors">
+                class="w-full bg-inverse text-on-inverse py-4 rounded-2xl font-bold text-sm hover:bg-inverse-hover transition-colors">
                 {t("crisis.next")}
             </button>
         </div>
@@ -72,18 +72,18 @@ function Step2({ t, onNext }) {
     return (
         <div>
             <div class="mb-6">
-                <h3 class="text-2xl font-black text-slate-800 mb-1">{t("crisis.step2Title")}</h3>
-                <p class="text-slate-600 text-sm mb-4">{t("crisis.step2Intro")}</p>
-                <ul class="divide-y divide-slate-100">
+                <h3 class="text-2xl font-black text-ink mb-1">{t("crisis.step2Title")}</h3>
+                <p class="text-muted text-sm mb-4">{t("crisis.step2Intro")}</p>
+                <ul class="divide-y divide-line-soft">
                     {items.map((item) => (
-                        <li key={`step2-${item}`} class="py-3 text-slate-700 font-medium">
+                        <li key={`step2-${item}`} class="py-3 text-ink-2 font-medium">
                             {item}
                         </li>
                     ))}
                 </ul>
             </div>
             <button id="crisis-next-btn" type="button" onClick={onNext}
-                class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold text-sm hover:bg-slate-700 transition-colors">
+                class="w-full bg-inverse text-on-inverse py-4 rounded-2xl font-bold text-sm hover:bg-inverse-hover transition-colors">
                 {t("crisis.done")}
             </button>
         </div>
@@ -98,15 +98,15 @@ function Step3({ t, onClose }) {
     return (
         <div>
             <div class="mb-6">
-                <h3 class="text-2xl font-black text-slate-800 mb-1">{t("crisis.step3Title")}</h3>
-                <p class="text-slate-600 text-sm mb-4">{t("crisis.step3Intro")}</p>
+                <h3 class="text-2xl font-black text-ink mb-1">{t("crisis.step3Title")}</h3>
+                <p class="text-muted text-sm mb-4">{t("crisis.step3Intro")}</p>
                 <div class="flex flex-col gap-2">
                     {actions.map((action, i) => (
                         <button key={`step3-${action}`} type="button"
                             class={`crisis-action text-left px-4 py-3 rounded-xl border-2 font-medium text-sm transition-colors ${
                                 chosen === i
-                                    ? "border-slate-800 bg-slate-800 text-white"
-                                    : "border-slate-200 text-slate-700 hover:border-slate-400"
+                                    ? "border-inverse bg-inverse text-on-inverse"
+                                    : "border-line text-ink-2 hover:border-line-strong"
                             }`}
                             aria-pressed={chosen === i}
                             onClick={() => setChosen(i)}>
@@ -115,11 +115,11 @@ function Step3({ t, onClose }) {
                     ))}
                 </div>
             </div>
-            <p id="crisis-step3-feedback" class="text-slate-600 text-sm text-center mb-4 min-h-[1.25rem]" aria-live="polite">
+            <p id="crisis-step3-feedback" class="text-muted text-sm text-center mb-4 min-h-[1.25rem]" aria-live="polite">
                 {chosen === null ? "" : t("crisis.step3Chosen")}
             </p>
             <button id="crisis-close-btn" type="button" onClick={onClose}
-                class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold text-sm hover:bg-slate-700 transition-colors">
+                class="w-full bg-inverse text-on-inverse py-4 rounded-2xl font-bold text-sm hover:bg-inverse-hover transition-colors">
                 {t("crisis.close")}
             </button>
         </div>

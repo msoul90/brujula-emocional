@@ -52,8 +52,8 @@ function EmotionCard({ e, getDisplayName, t, onSelect }) {
             style={`--ec:${e.color}; border-left:8px solid ${e.color}`}
             aria-label={`${t("openDetailAria")} ${getDisplayName(e.nombre)}`}
             onClick={(ev) => onSelect(e, ev.currentTarget)}>
-            <span class="font-bold text-lg text-slate-700">{getDisplayName(e.nombre)}</span>
-            <svg class="w-4 h-4 text-slate-300 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <span class="font-bold text-lg text-ink-2">{getDisplayName(e.nombre)}</span>
+            <svg class="w-4 h-4 text-faint shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
             </svg>
         </button>
@@ -104,7 +104,7 @@ function CopyButton({ text, t }) {
     if (typeof navigator === "undefined" || !navigator.clipboard) return null;
     return (
         <button id="copy-response-btn" type="button"
-            class="flex items-center gap-1 text-slate-500 hover:text-slate-600 transition-colors text-[11px] font-bold"
+            class="flex items-center gap-1 text-subtle hover:text-muted transition-colors text-[11px] font-bold"
             aria-label={t("copyButton")}
             onClick={async () => {
                 await navigator.clipboard.writeText(text);
@@ -131,7 +131,7 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
             <div class="inline-block px-4 py-1 rounded-full mb-2" style={`background-color:${e.color}; color:${quoteTextColor}`}>
                 <span class="text-xs font-black uppercase tracking-widest">{t("emotionTag")}</span>
             </div>
-            <h2 id="modal-emotion-title" class="text-4xl font-black mb-6 text-slate-800">{getDisplayName(e.nombre)}</h2>
+            <h2 id="modal-emotion-title" class="text-4xl font-black mb-6 text-ink">{getDisplayName(e.nombre)}</h2>
 
             <div class="space-y-6">
                 <div class="grid grid-cols-1 gap-4">
@@ -140,9 +140,9 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
                         { labelKey: "triggerLabel",  field: "dispara" },
                         { labelKey: "functionLabel", field: "funcion" },
                     ].map(({ labelKey, field }) => (
-                        <div key={field} class="bg-slate-50 p-4 rounded-2xl">
-                            <p class="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-1">{t(labelKey)}</p>
-                            <p class="text-slate-700 leading-relaxed font-medium">{getEmotionField(e, field)}</p>
+                        <div key={field} class="bg-sunken p-4 rounded-2xl">
+                            <p class="text-[11px] font-black text-subtle uppercase tracking-widest mb-1">{t(labelKey)}</p>
+                            <p class="text-ink-2 leading-relaxed font-medium">{getEmotionField(e, field)}</p>
                         </div>
                     ))}
                 </div>
@@ -166,7 +166,7 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
 
                 <div>
                     <div class="flex items-center justify-between mb-2 px-1">
-                        <p class="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t("responseLabel")}</p>
+                        <p class="text-[11px] font-black text-subtle uppercase tracking-widest">{t("responseLabel")}</p>
                         <CopyButton text={getEmotionField(e, "respuesta")} t={t} />
                     </div>
                     <div class="bg-emerald-50 border-2 border-emerald-100 p-4 rounded-2xl">
@@ -177,7 +177,7 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
                 <TechniqueSection emotionNombre={e.nombre} t={t} lang={lang} />
 
                 {maskedEmotions.length > 0 && (
-                    <div class="border-t border-slate-100 pt-4">
+                    <div class="border-t border-line-soft pt-4">
                         <p class="text-[11px] font-black text-violet-500 uppercase tracking-widest mb-2 px-1">{t("map.relEnmascara")}</p>
                         <div class="flex flex-wrap gap-2 mb-2">
                             {maskedEmotions.map((m) => (
@@ -189,7 +189,7 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
                                 </button>
                             ))}
                         </div>
-                        <p class="text-xs text-slate-500 px-1">{t("masksHint")}</p>
+                        <p class="text-xs text-subtle px-1">{t("masksHint")}</p>
                     </div>
                 )}
             </div>
@@ -222,20 +222,20 @@ function DiaryInlineForm({ t, onSave, onCancel }) {
 
     return (
         <div>
-            <label for="diary-inline-note" class="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+            <label for="diary-inline-note" class="text-[11px] font-black text-subtle uppercase tracking-widest mb-2 block">
                 {t("diary.noteLabel")}
             </label>
             <textarea id="diary-inline-note" rows={2} placeholder={t("diary.notePlaceholder")}
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
+                class="w-full bg-sunken border border-line rounded-xl p-3 text-sm text-ink-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
             <div class="mb-3">
-                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
+                <p class="text-[10px] font-black text-subtle uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
                 <div class="flex flex-wrap gap-1.5">
                     {DIARY_TAGS.map((tag) => {
                         const active = selectedTags.has(tag);
                         const label = t(`diary.tag${tag.charAt(0).toUpperCase()}${tag.slice(1)}`);
                         return (
                             <button key={tag} type="button"
-                                class={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${active ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                                class={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${active ? "bg-inverse text-on-inverse" : "bg-fill text-subtle hover:bg-fill-strong"}`}
                                 onClick={() => toggleTag(tag)}>
                                 {label}
                             </button>
@@ -245,11 +245,11 @@ function DiaryInlineForm({ t, onSave, onCancel }) {
             </div>
             <div class="flex gap-2">
                 <button type="button" onClick={handleSave}
-                    class="flex-1 bg-slate-800 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-slate-700 transition-colors">
+                    class="flex-1 bg-inverse text-on-inverse py-2.5 rounded-xl font-bold text-sm hover:bg-inverse-hover transition-colors">
                     {t("diary.saveButton")}
                 </button>
                 <button type="button" onClick={onCancel}
-                    class="flex-1 bg-slate-100 text-slate-600 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors">
+                    class="flex-1 bg-fill text-muted py-2.5 rounded-xl font-bold text-sm hover:bg-fill-strong transition-colors">
                     {t("diary.cancelButton")}
                 </button>
             </div>
@@ -307,7 +307,7 @@ export function createUI({
                     const displayName = getDisplayName(emotion.nombre);
                     return (
                         <button key={emotion.nombre} type="button"
-                            class="emotion-card recent-emotion-card shrink-0 w-20 h-20 rounded-full shadow-sm flex items-center justify-center text-center px-2 text-[11px] font-bold leading-tight text-slate-700"
+                            class="emotion-card recent-emotion-card shrink-0 w-20 h-20 rounded-full shadow-sm flex items-center justify-center text-center px-2 text-[11px] font-bold leading-tight text-ink-2"
                             style={`--ec:${emotion.color}`}
                             aria-label={`${t("openEmotionAria")} ${displayName}`}
                             title={displayName}
@@ -333,9 +333,9 @@ export function createUI({
                         onSelect={(emotion, el) => { set("lastFocusedCard", el); showDetail(emotion); }} />
                 ))}
                 {!visible.length && (
-                    <div class="search-empty-state bg-white rounded-2xl p-5 text-center shadow-sm border border-slate-200">
-                        <p class="text-slate-700 font-bold mb-1">{t("emptyTitle")}</p>
-                        <p class="text-slate-500 text-sm">{t("emptyHint")}</p>
+                    <div class="search-empty-state bg-surface rounded-2xl p-5 text-center shadow-sm border border-line">
+                        <p class="text-ink-2 font-bold mb-1">{t("emptyTitle")}</p>
+                        <p class="text-subtle text-sm">{t("emptyHint")}</p>
                     </div>
                 )}
             </>,
@@ -402,7 +402,7 @@ export function createUI({
 
         const form = document.createElement("div");
         form.id = "diary-inline-form";
-        form.className = "mt-4 border-t border-slate-100 pt-4";
+        form.className = "mt-4 border-t border-line-soft pt-4";
 
         const panel = document.getElementById("modal-panel");
         if (!panel) return;

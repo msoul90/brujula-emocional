@@ -8,17 +8,61 @@
     src: url('./pwa/fonts/inter.woff2') format('woff2');
 }
 
-/* ── VARIABLES DE MARCA ──────────────────────────────────────────────────── */
+/* ── TOKENS ──────────────────────────────────────────────────────────────── */
 
+/* Semantic colours, exposed to Tailwind in tailwind.config.js (bg-surface,
+   text-ink, border-line…). RGB triplets so opacity modifiers keep working.
+   Components never branch on the theme: html.dark only swaps these values.
+   Contrast (WCAG AA, normal text): subtle on surface ≥ 4.7:1 in both themes. */
 :root {
     --brand-primary:        #7C5CFC;
     --brand-primary-strong: #5A37D6;
+
+    --c-canvas:        241 245 249;  /* #f1f5f9 */
+    --c-surface:       255 255 255;
+    --c-sunken:        248 250 252;  /* #f8fafc */
+    --c-fill:          241 245 249;  /* #f1f5f9 */
+    --c-fill-strong:   226 232 240;  /* #e2e8f0 */
+    --c-line-soft:     241 245 249;  /* #f1f5f9 */
+    --c-line:          226 232 240;  /* #e2e8f0 */
+    --c-line-strong:   203 213 225;  /* #cbd5e1 */
+    --c-ink:            30  41  59;  /* #1e293b */
+    --c-ink-2:          51  65  85;  /* #334155 */
+    --c-muted:          71  85 105;  /* #475569 */
+    --c-subtle:        100 116 139;  /* #64748b */
+    --c-faint:         203 213 225;  /* #cbd5e1 decorative only */
+    --c-inverse:        30  41  59;  /* #1e293b */
+    --c-inverse-hover:  51  65  85;  /* #334155 */
+    --c-on-inverse:    255 255 255;
+    --c-accent:         90  55 214;  /* #5A37D6 */
+}
+
+html.dark {
+    color-scheme: dark;
+
+    --c-canvas:         15  23  42;  /* #0f172a */
+    --c-surface:        30  41  59;  /* #1e293b */
+    --c-sunken:         15  23  42;  /* #0f172a */
+    --c-fill:           51  65  85;  /* #334155 */
+    --c-fill-strong:    71  85 105;  /* #475569 */
+    --c-line-soft:      51  65  85;  /* #334155 */
+    --c-line:           51  65  85;  /* #334155 */
+    --c-line-strong:    71  85 105;  /* #475569 */
+    --c-ink:           241 245 249;  /* #f1f5f9 */
+    --c-ink-2:         203 213 225;  /* #cbd5e1 */
+    --c-muted:         148 163 184;  /* #94a3b8 */
+    --c-subtle:        148 163 184;  /* #94a3b8 */
+    --c-faint:         148 163 184;  /* #94a3b8 decorative only */
+    --c-inverse:       226 232 240;  /* #e2e8f0 */
+    --c-inverse-hover: 248 250 252;  /* #f8fafc */
+    --c-on-inverse:     15  23  42;  /* #0f172a */
+    --c-accent:        167 139 250;  /* #a78bfa */
 }
 
 /* ── LAYOUT BASE ─────────────────────────────────────────────────────────── */
 
-body        { background-color: #f1f5f9; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.bg-body    { background-color: #f1f5f9; }
+body        { background-color: rgb(var(--c-canvas)); color: rgb(var(--c-ink)); font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.bg-body    { background-color: rgb(var(--c-canvas)); }
 .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom, 0); }
 body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
 .hide-scroll::-webkit-scrollbar { display: none; }
@@ -36,7 +80,7 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
 .emotion-card {
     transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     border: 1px solid rgba(0, 0, 0, 0.05);
-    background-color: color-mix(in srgb, var(--ec, transparent) 8%, #ffffff);
+    background-color: color-mix(in srgb, var(--ec, transparent) 8%, rgb(var(--c-surface)));
 }
 
 .emotion-card:active { transform: scale(0.96); opacity: 0.8; }
@@ -48,15 +92,17 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
     box-shadow: 0 0 0 4px rgba(124, 92, 252, 0.2);
 }
 
+.quiz-result-card { background-color: color-mix(in srgb, var(--ec, transparent) 8%, transparent); }
+
 .recent-emotion-card {
     border-width: 2px;
     border-color: var(--ec, transparent);
-    background-color: color-mix(in srgb, var(--ec, transparent) 12%, #ffffff);
+    background-color: color-mix(in srgb, var(--ec, transparent) 12%, rgb(var(--c-surface)));
 }
 
 /* ── NAVEGACIÓN ──────────────────────────────────────────────────────────── */
 
-.nav-tab.nav-active { color: var(--brand-primary-strong); }
+.nav-tab.nav-active { color: rgb(var(--c-accent)); }
 
 /* ── MODAL ACTIONS ───────────────────────────────────────────────────────── */
 
@@ -95,7 +141,7 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
 }
 
 #quiz-panel {
-    background-color: #f1f5f9;
+    background-color: rgb(var(--c-canvas));
     overflow-y: auto;
 }
 #quiz-panel::backdrop { display: none; }
@@ -133,7 +179,7 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
     bottom: 0;
     height: 3.5rem;
     margin-top: -3.5rem;
-    background: linear-gradient(to bottom, transparent, #ffffff);
+    background: linear-gradient(to bottom, rgb(var(--c-surface) / 0), rgb(var(--c-surface)));
     pointer-events: none;
     transition: opacity 0.25s ease;
 }
@@ -154,58 +200,26 @@ body.modal-open  { overflow: hidden; position: fixed; width: 100%; }
 
 /* ── DARK MODE ───────────────────────────────────────────────────────────── */
 
-html.dark body    { background-color: #0f172a; }
-html.dark .bg-body { background-color: #0f172a; }
+/* Neutrals come from the tokens above. What remains here are colours that are
+   not neutral (emotion tints, mood cards, semantic sections) and need their
+   own dark values. */
 
-/* Navigation */
-html.dark #bottom-nav      { background-color: #0f172a; border-color: #1e293b; }
-html.dark .nav-tab         { color: #94a3b8; }
-html.dark .nav-tab.nav-active { color: #a78bfa; }
-
-/* Header */
-html.dark #app-title  { color: #f1f5f9; }
-html.dark #app-subtitle { color: #94a3b8; }
-html.dark #settings-btn { background-color: rgba(15, 23, 42, 0.85); border-color: #334155; }
+/* Header help button + crisis emergency block */
 html.dark .header-help-btn { background-color: #4c0519; color: #fecdd3; }
 html.dark .header-help-btn:hover { background-color: #881337; }
-html.dark #settings-btn:hover { background-color: rgba(30, 41, 59, 0.95); }
-html.dark #settings-panel { background-color: #1e293b; border-color: #334155; }
-html.dark .settings-option-btn { color: #94a3b8; border-color: #334155; }
-html.dark .settings-option-active {
-    background-color: var(--brand-primary-strong);
-    color: #f8fafc;
-    border-color: var(--brand-primary-strong);
-}
+html.dark .crisis-safety { background-color: #2a0a12; border-color: #881337; }
+html.dark .crisis-safety .text-rose-900 { color: #fecdd3; }
+html.dark #crisis-panel::backdrop { background-color: rgba(2, 6, 23, 0.7); }
 
-/* Search */
-html.dark #search { background-color: #1e293b; color: #f1f5f9; }
-html.dark #search::placeholder { color: #94a3b8; }
-html.dark #recent-title { color: #94a3b8; }
-
-/* Emotion cards */
+/* Emotion cards and tints */
 html.dark .emotion-card {
-    background-color: color-mix(in srgb, var(--ec, transparent) 10%, #1e293b);
-    color: #f1f5f9;
+    background-color: color-mix(in srgb, var(--ec, transparent) 10%, rgb(var(--c-surface)));
+    color: rgb(var(--c-ink));
     border-color: rgba(255, 255, 255, 0.06);
 }
+html.dark .quiz-result-card { background-color: color-mix(in srgb, var(--ec, transparent) 13%, transparent); }
 
-/* Tailwind color overrides */
-html.dark .text-slate-800  { color: #f1f5f9; }
-html.dark .text-slate-700  { color: #cbd5e1; }
-html.dark .text-slate-600  { color: #94a3b8; }
-html.dark .text-slate-500,
-html.dark .text-slate-400  { color: #94a3b8; }
-html.dark .bg-slate-100    { background-color: #334155; }
-html.dark .bg-slate-50     { background-color: #0f172a; }
-html.dark .border-slate-200 { border-color: #334155; }
-
-/* Modal */
-html.dark #modal-panel { background-color: #1e293b; }
-html.dark #modal-panel::after { background: linear-gradient(to bottom, transparent, #1e293b); }
-html.dark #close-button,
-html.dark #share-btn    { background-color: #1e293b; border-color: #475569; color: #e2e8f0; }
-html.dark #close-button:hover,
-html.dark #share-btn:hover { background-color: #334155; }
+/* Primary modal action */
 html.dark .modal-primary-btn { background-color: #a78bfa; color: #1e1340; }
 html.dark .modal-primary-btn:hover { background-color: #c4b5fd; }
 
@@ -226,53 +240,6 @@ html.dark .checkin-card[data-mood="triste"]     { background-color: #1C3F6E !imp
 html.dark .checkin-card[data-mood="confundido"] { background-color: #6B4800 !important; color: #FBE8CB !important; }
 html.dark .checkin-card[data-mood="bien"]       { background-color: #1A5E3A !important; color: #DDF1E6 !important; }
 
-/* Quiz */
-html.dark #quiz-panel      { background-color: #0f172a; }
-html.dark #quiz-trigger    { background-color: #1e293b; }
-html.dark .quiz-option,
-html.dark .quiz-result-card { background-color: #1e293b; color: #cbd5e1; }
-
-/* Diary */
-html.dark #diary-content .bg-white { background-color: #1e293b; }
-html.dark #diary-add-form  { background-color: #1e293b; border-color: #334155 !important; }
-html.dark #diary-emotion-search,
-html.dark #diary-note-input { background-color: #0f172a; border-color: #334155; color: #f1f5f9; }
-html.dark #diary-emotion-search::placeholder,
-html.dark #diary-note-input::placeholder { color: #94a3b8; }
-html.dark #diary-emotion-dropdown { background-color: #1e293b; border-color: #334155; }
-html.dark .emotion-option       { color: #cbd5e1; }
-html.dark .emotion-option:hover { background-color: #0f172a; }
-
-/* Emotion map */
-html.dark #map-content .bg-white { background-color: #1e293b; }
-html.dark #map-clear-btn:hover   { color: #e2e8f0; background-color: #475569; }
-
-/* iOS install modal */
-html.dark #ios-install-panel { background-color: #1e293b; }
-html.dark #ios-install-title { color: #f1f5f9; }
-html.dark #ios-install-modal ol { color: #cbd5e1; }
-html.dark #ios-install-close { background-color: #334155; color: #f1f5f9; }
-
-/* Auth section */
-html.dark #settings-panel hr { border-color: #334155; }
-html.dark .auth-email-input { background-color: #0f172a; border-color: #334155; color: #f1f5f9; }
-html.dark .auth-email-input::placeholder { color: #94a3b8; }
-html.dark .auth-signout-btn { background-color: #334155; color: #cbd5e1; }
-html.dark .auth-signout-btn:hover { background-color: #475569; }
-
 /* Reports */
-html.dark #reports-content .bg-white  { background-color: #1e293b; }
 html.dark #reports-content .bg-violet-50 { background-color: #1e1340; }
-html.dark #reports-content .bg-slate-100 { background-color: #334155; }
 html.dark #reports-content text { fill: #94a3b8; }
-
-/* Crisis dialog — without this the <dialog> keeps its UA white background
-   while the global dark overrides turn slate text near-white. */
-html.dark #crisis-panel { background-color: #0f172a; color: #f1f5f9; }
-html.dark #crisis-panel::backdrop { background-color: rgba(2, 6, 23, 0.7); }
-html.dark #crisis-panel .bg-slate-800 { background-color: #e2e8f0; color: #0f172a; }
-html.dark #crisis-panel .bg-slate-800:hover { background-color: #f8fafc; }
-html.dark #crisis-panel .border-slate-800 { border-color: #e2e8f0; }
-html.dark #crisis-panel .divide-slate-100 > * + * { border-color: #1e293b; }
-html.dark .crisis-safety { background-color: #2a0a12; border-color: #881337; }
-html.dark .crisis-safety .text-rose-900 { color: #fecdd3; }
