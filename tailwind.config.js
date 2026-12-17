@@ -20,6 +20,28 @@ module.exports = {
     // `dark:` variants are for rare exceptions only; prefer a token.
     darkMode: "class",
     theme: {
+        /*
+         * Type scale. Replaces Tailwind's defaults on purpose: only these five
+         * sizes and three weights exist, so new UI cannot drift off-scale.
+         * Steps follow a ~1.25 ratio from a 16px body; line-heights sit on a
+         * 4px grid. One family: Atkinson Hyperlegible Next (self-hosted,
+         * pwa/fonts), chosen for legibility (distinct I/l/1, open apertures).
+         */
+        fontFamily: {
+            sans: ["'Atkinson Hyperlegible Next'", "system-ui", "-apple-system", "'Segoe UI'", "Roboto", "sans-serif"],
+        },
+        fontSize: {
+            caption: ["0.75rem",  { lineHeight: "1rem" }],     // 12/16  meta, chips, nav labels
+            small:   ["0.875rem", { lineHeight: "1.25rem" }],  // 14/20  labels, secondary text, buttons
+            body:    ["1rem",     { lineHeight: "1.5rem" }],   // 16/24  reading text
+            title:   ["1.25rem",  { lineHeight: "1.75rem" }],  // 20/28  section and dialog headings
+            display: ["1.75rem",  { lineHeight: "2.25rem" }],  // 28/36  emotion name, message quote
+        },
+        fontWeight: {
+            normal: "400",
+            medium: "500",
+            bold:   "700",
+        },
         extend: {
             colors: {
                 canvas:  token("canvas"),        // page background

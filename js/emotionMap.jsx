@@ -198,7 +198,7 @@ export function createEmotionMap({ emociones, getDisplayName, t }) {
         suggestionsList.innerHTML = matches
             .map(
                 (e) => `<li role="option" tabindex="-1" data-nombre="${escAttr(e.nombre)}"
-                class="px-3 py-2 text-[13px] cursor-pointer transition-colors ${itemC}">
+                class="px-3 py-2 text-small cursor-pointer transition-colors ${itemC}">
                 ${escHtml(getDisplayName(e.nombre))}
             </li>`
             )

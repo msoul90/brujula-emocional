@@ -59,7 +59,7 @@ function QuizHeader({ t, onDismiss }) {
     const closeC = "bg-fill text-subtle hover:bg-fill-strong";
     return (
         <div class="flex items-center justify-between mb-8">
-            <h2 class={`text-xl font-black ${titleC}`}>{t("quiz.title")}</h2>
+            <h2 class={`text-title font-bold ${titleC}`}>{t("quiz.title")}</h2>
             <button type="button" id="quiz-close-btn" aria-label="Cerrar" onClick={onDismiss}
                 class={`w-8 h-8 flex items-center justify-center rounded-full ${closeC} transition-colors`}>
                 <CloseX />
@@ -82,7 +82,7 @@ function QuizStep({ t, step, historyLen, onPickOption, onBack, onSwitchToBody })
                     <div key={i} class={`w-2 h-2 rounded-full transition-colors ${i <= historyLen ? "bg-blue-500" : inactiveDot}`} />
                 ))}
             </div>
-            <p class={`text-2xl font-black ${questionC} leading-snug mb-8`}>{t(step.textKey)}</p>
+            <p class={`text-title font-bold ${questionC} leading-snug mb-8`}>{t(step.textKey)}</p>
             <div class="space-y-3">
                 {step.options.map((opt) => (
                     <button key={opt.labelKey} type="button"
@@ -94,7 +94,7 @@ function QuizStep({ t, step, historyLen, onPickOption, onBack, onSwitchToBody })
             </div>
             {historyLen > 0 ? (
                 <button type="button" onClick={onBack}
-                    class={`mt-6 flex items-center gap-2 text-sm font-medium transition-colors ${backC}`}>
+                    class={`mt-6 flex items-center gap-2 text-small font-medium transition-colors ${backC}`}>
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
                     </svg>
@@ -102,7 +102,7 @@ function QuizStep({ t, step, historyLen, onPickOption, onBack, onSwitchToBody })
                 </button>
             ) : (
                 <button type="button" onClick={onSwitchToBody}
-                    class={`mt-6 w-full py-3 text-sm font-semibold transition-colors border rounded-2xl ${toBodyC}`}>
+                    class={`mt-6 w-full py-3 text-small font-bold transition-colors border rounded-2xl ${toBodyC}`}>
                     {t("quiz.switchToBody")}
                 </button>
             )}
@@ -119,7 +119,7 @@ function QuizResult({ t, emotions, getDisplayName, onRestart, onDismiss }) {
     const closeC   = "text-subtle hover:text-ink-2";
     return (
         <div>
-            <p class={`text-[11px] font-black ${titleC} uppercase tracking-widest mb-4`}>{t("quiz.resultTitle")}</p>
+            <p class={`text-caption font-medium ${titleC} mb-4`}>{t("quiz.resultTitle")}</p>
             <div class="space-y-3">
                 {emotions.map((e) => (
                     <button key={e.nombre} type="button"
@@ -132,11 +132,11 @@ function QuizResult({ t, emotions, getDisplayName, onRestart, onDismiss }) {
                 ))}
             </div>
             <button type="button" id="quiz-restart-btn" onClick={onRestart}
-                class={`mt-6 w-full py-3 font-bold rounded-2xl text-sm transition-colors ${restartC}`}>
+                class={`mt-6 w-full py-3 font-bold rounded-2xl text-small transition-colors ${restartC}`}>
                 {t("quiz.restart")}
             </button>
             <button type="button" id="quiz-close-result-btn" onClick={() => { onDismiss(); emit("tab:switch", { tabId: DEFAULT_TAB }); }}
-                class={`mt-2 w-full py-3 text-sm font-medium transition-colors ${closeC}`}>
+                class={`mt-2 w-full py-3 text-small font-medium transition-colors ${closeC}`}>
                 {t("quiz.close")}
             </button>
         </div>

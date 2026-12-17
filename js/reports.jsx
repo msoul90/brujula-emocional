@@ -185,12 +185,12 @@ function HorizontalBarChart({ items, max }) {
         <div class="space-y-2">
             {items.map((item) => (
                 <div key={item.label} class="flex items-center gap-2">
-                    <span class="text-xs text-subtle w-16 shrink-0 truncate capitalize">{item.label}</span>
+                    <span class="text-caption text-subtle w-16 shrink-0 truncate capitalize">{item.label}</span>
                     <div class="flex-1 bg-fill rounded-full h-2 overflow-hidden">
                         <div class="h-2 rounded-full bg-violet-400"
                             style={{ width: `${max > 0 ? Math.round((item.count / max) * 100) : 0}%` }} />
                     </div>
-                    <span class="text-xs font-semibold text-subtle w-5 text-right">{item.count}</span>
+                    <span class="text-caption font-medium text-subtle w-5 text-right">{item.count}</span>
                 </div>
             ))}
         </div>
@@ -203,7 +203,7 @@ function HorizontalBarChart({ items, max }) {
 function Card({ title, children }) {
     return (
         <div class="bg-surface rounded-2xl p-4 shadow-sm mb-4">
-            <h3 class="text-sm font-bold text-muted mb-3">{title}</h3>
+            <h3 class="text-small font-bold text-muted mb-3">{title}</h3>
             {children}
         </div>
     );
@@ -223,7 +223,7 @@ function PeriodFilter({ period, onChange, t }) {
         <div class="flex gap-2 mb-4">
             {options.map(([id, label]) => (
                 <button key={id} type="button"
-                    class={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${period === id ? "bg-inverse text-on-inverse" : "bg-fill text-subtle hover:bg-fill-strong"}`}
+                    class={`px-3 py-1.5 rounded-full text-caption font-medium transition-colors ${period === id ? "bg-inverse text-on-inverse" : "bg-fill text-subtle hover:bg-fill-strong"}`}
                     onClick={() => onChange(id)}>
                     {label}
                 </button>
@@ -261,8 +261,8 @@ function NarrativeCard({ filtered, period, topNombre, topTag, t, getDisplayName 
     }
 
     return (
-        <p class="text-sm text-muted leading-relaxed mb-4 px-1">
-            <span class="font-semibold text-ink-2">{periodLabel}</span>{" "}
+        <p class="text-small text-muted leading-relaxed mb-4 px-1">
+            <span class="font-bold text-ink-2">{periodLabel}</span>{" "}
             {countPhrase}{topPhrase}
         </p>
     );
@@ -283,22 +283,22 @@ function MetricsRow({ total, streak, trend, period, distinctEmotions, t }) {
     return (
         <div class="grid grid-cols-3 gap-2 mb-4">
             <div class="bg-surface rounded-2xl p-3 shadow-sm text-center">
-                <p class="text-2xl font-black text-ink">{total}</p>
-                <p class="text-[10px] font-bold text-subtle uppercase tracking-wide mt-0.5">{t("reports.totalEntries")}</p>
+                <p class="text-title font-bold text-ink">{total}</p>
+                <p class="text-caption font-medium text-subtle mt-0.5">{t("reports.totalEntries")}</p>
             </div>
             <div class="bg-surface rounded-2xl p-3 shadow-sm text-center">
-                <p class="text-2xl font-black text-ink">{streak}</p>
-                <p class="text-[10px] font-bold text-subtle uppercase tracking-wide mt-0.5">{t("reports.streak")}</p>
+                <p class="text-title font-bold text-ink">{streak}</p>
+                <p class="text-caption font-medium text-subtle mt-0.5">{t("reports.streak")}</p>
             </div>
             {period === "all" ? (
                 <div class="bg-surface rounded-2xl p-3 shadow-sm text-center">
-                    <p class="text-2xl font-black text-ink">{distinctEmotions}</p>
-                    <p class="text-[10px] font-bold text-subtle uppercase tracking-wide mt-0.5">{t("reports.distinctEmotions")}</p>
+                    <p class="text-title font-bold text-ink">{distinctEmotions}</p>
+                    <p class="text-caption font-medium text-subtle mt-0.5">{t("reports.distinctEmotions")}</p>
                 </div>
             ) : (
                 <div class="bg-surface rounded-2xl p-3 shadow-sm text-center">
-                    <p class={`text-2xl font-black ${trendColor}`}>{trendLabel}</p>
-                    <p class="text-[10px] font-bold text-subtle uppercase tracking-wide mt-0.5">{t("reports.trend")}</p>
+                    <p class={`text-title font-bold ${trendColor}`}>{trendLabel}</p>
+                    <p class="text-caption font-medium text-subtle mt-0.5">{t("reports.trend")}</p>
                 </div>
             )}
         </div>
@@ -327,8 +327,8 @@ function TimeOfDayCard({ counts, t }) {
                                 <div class="h-1.5 rounded-full bg-violet-400"
                                     style={{ width: `${pct}%` }} />
                             </div>
-                            <p class="text-[10px] text-subtle font-medium">{item.label}</p>
-                            <p class="text-xs font-bold text-ink-2">{item.count}</p>
+                            <p class="text-caption text-subtle font-medium">{item.label}</p>
+                            <p class="text-caption font-medium text-ink-2">{item.count}</p>
                         </div>
                     );
                 })}
@@ -343,7 +343,7 @@ function MotivationalNote({ total, t }) {
     if (total >= 15) msg = t("reports.motiveHigh");
     else if (total >= 5) msg = t("reports.motiveMid");
     return (
-        <p class="text-center text-xs text-subtle leading-relaxed pb-2 px-4 italic">{msg}</p>
+        <p class="text-center text-caption text-subtle leading-relaxed pb-2 px-4">{msg}</p>
     );
 }
 
@@ -377,31 +377,31 @@ function BurnoutCard({ entries, t }) {
     return (
         <div class={`rounded-2xl p-4 shadow-sm mb-4 border ${colors.bg} ${colors.border}`}>
             <div class="flex items-start justify-between mb-1">
-                <h3 class="text-sm font-bold text-ink-2">{t("burnout.title")}</h3>
+                <h3 class="text-small font-bold text-ink-2">{t("burnout.title")}</h3>
                 {assessment.hasEnoughData && (
-                    <span class={`flex items-center gap-1.5 text-xs font-semibold ${colors.text}`}>
+                    <span class={`flex items-center gap-1.5 text-caption font-medium ${colors.text}`}>
                         <span class={`w-2 h-2 rounded-full shrink-0 ${colors.dot}`} />
                         {levelLabel[assessment.level]}
                     </span>
                 )}
             </div>
-            <p class="text-[11px] text-subtle mb-3">{t("burnout.subtitle")}</p>
+            <p class="text-caption text-subtle mb-3">{t("burnout.subtitle")}</p>
 
             {!assessment.hasEnoughData ? (
-                <p class="text-xs text-subtle leading-relaxed">{t("burnout.notEnoughData")}</p>
+                <p class="text-caption text-subtle leading-relaxed">{t("burnout.notEnoughData")}</p>
             ) : (
                 <>
                     {assessment.signals.length > 0 && (
                         <ul class="space-y-1.5 mb-3">
                             {assessment.signals.map((signal) => (
-                                <li key={signal.key} class="flex items-center gap-2 text-xs text-muted">
+                                <li key={signal.key} class="flex items-center gap-2 text-caption text-muted">
                                     <span class={`w-1.5 h-1.5 rounded-full shrink-0 ${colors.dot}`} />
                                     {signalLabels[signal.key]}
                                 </li>
                             ))}
                         </ul>
                     )}
-                    <p class="text-[11px] text-subtle leading-relaxed italic">{t("burnout.tip")}</p>
+                    <p class="text-caption text-subtle leading-relaxed">{t("burnout.tip")}</p>
                 </>
             )}
         </div>
@@ -417,10 +417,10 @@ function EmptyState({ t, onGoToEntries }) {
             <svg class="w-12 h-12 text-faint mb-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
             </svg>
-            <p class="text-muted font-semibold text-sm mb-1">{t("reports.noEntries")}</p>
-            <p class="text-subtle text-xs leading-relaxed mb-5">{t("reports.emptyPrompt")}</p>
+            <p class="text-muted font-bold text-small mb-1">{t("reports.noEntries")}</p>
+            <p class="text-subtle text-caption leading-relaxed mb-5">{t("reports.emptyPrompt")}</p>
             <button type="button" onClick={onGoToEntries}
-                class="bg-inverse text-on-inverse text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-inverse-hover transition-colors">
+                class="bg-inverse text-on-inverse text-caption font-medium px-4 py-2.5 rounded-xl hover:bg-inverse-hover transition-colors">
                 {t("reports.goToEntries")}
             </button>
         </div>
@@ -432,7 +432,7 @@ function EmptyPeriodState({ period, t }) {
     const periodLabel = period === "7d" ? t("reports.period7d") : t("reports.period30d");
     return (
         <div class="bg-surface rounded-2xl p-6 shadow-sm text-center mt-2">
-            <p class="text-subtle text-sm">{t("reports.noEntriesInPeriod").replace("{period}", periodLabel)}</p>
+            <p class="text-subtle text-small">{t("reports.noEntriesInPeriod").replace("{period}", periodLabel)}</p>
         </div>
     );
 }
@@ -523,8 +523,8 @@ function ReportsPanel({ entries, t, getDisplayName, emociones, onGoToEntries }) 
                         </Card>
                     ) : (
                         <div class="bg-surface rounded-2xl p-4 shadow-sm mb-4">
-                            <h3 class="text-sm font-bold text-muted mb-1">{t("reports.tagDist")}</h3>
-                            <p class="text-xs text-subtle leading-relaxed">{t("reports.noTagsNote")}</p>
+                            <h3 class="text-small font-bold text-muted mb-1">{t("reports.tagDist")}</h3>
+                            <p class="text-caption text-subtle leading-relaxed">{t("reports.noTagsNote")}</p>
                         </div>
                     )}
 

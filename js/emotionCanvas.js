@@ -33,13 +33,13 @@ function roundRectPath(ctx, x, y, w, h, radii) {
  * @returns {Promise<HTMLCanvasElement>}
  */
 export async function buildEmotionCanvas(e, displayName, tagLabel, mensaje, responseLabel, respuesta) {
-    await document.fonts.load("900 1px Inter").catch(() => {});
+    const FAMILY = "'Atkinson Hyperlegible Next'";
+    await Promise.all(["500", "700"].map((w) => document.fonts.load(`${w} 1px ${FAMILY}`))).catch(() => {});
 
     const W = 1080;
     const H = 1350;
     const PAD = 84;
-    const SANS = "'Inter', system-ui, -apple-system, sans-serif";
-    const SERIF = "Georgia, \"Times New Roman\", serif";
+    const SANS = `${FAMILY}, system-ui, -apple-system, sans-serif`;
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
@@ -63,17 +63,17 @@ export async function buildEmotionCanvas(e, displayName, tagLabel, mensaje, resp
     ctx.fill();
 
     ctx.fillStyle = tagAlpha;
-    ctx.font = `600 26px ${SANS}`;
-    ctx.fillText(tagLabel.toUpperCase(), PAD, 112);
+    ctx.font = `700 28px ${SANS}`;
+    ctx.fillText(tagLabel, PAD, 112);
 
     ctx.fillStyle = textOnColor;
-    ctx.font = `900 92px ${SANS}`;
+    ctx.font = `700 92px ${SANS}`;
     ctx.fillText(displayName, PAD, 248);
 
     let y = ACCENT_H + 76;
     ctx.fillStyle = "#475569";
-    ctx.font = `italic 42px ${SERIF}`;
-    const msgLines = wrapTextLines(ctx, `"${mensaje}"`, W - PAD * 2);
+    ctx.font = `500 44px ${SANS}`;
+    const msgLines = wrapTextLines(ctx, `“${mensaje}”`, W - PAD * 2);
     for (const line of msgLines) {
         ctx.fillText(line, PAD, y);
         y += 64;
@@ -88,9 +88,9 @@ export async function buildEmotionCanvas(e, displayName, tagLabel, mensaje, resp
     ctx.stroke();
 
     y += 56;
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = `700 22px ${SANS}`;
-    ctx.fillText(responseLabel.toUpperCase(), PAD, y);
+    ctx.fillStyle = "#64748b";
+    ctx.font = `700 28px ${SANS}`;
+    ctx.fillText(responseLabel, PAD, y);
 
     y += 50;
     ctx.fillStyle = "#1e293b";

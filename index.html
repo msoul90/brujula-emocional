@@ -46,16 +46,16 @@
                 <circle cx="22" cy="22" r="2.2" fill="#7C5CFC" fill-opacity="0.60"/>
             </svg>
             <div>
-                <h1 id="app-title" class="text-2xl font-black text-ink tracking-tight leading-tight">Brújula Emocional</h1>
-                <p id="app-subtitle" class="text-subtle text-sm font-medium mt-0.5">Encuentra claridad en lo que sientes.</p>
+                <h1 id="app-title" class="text-title font-bold text-ink leading-tight">Brújula Emocional</h1>
+                <p id="app-subtitle" class="text-subtle text-small font-medium mt-0.5">Encuentra claridad en lo que sientes.</p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 mt-1">
             <button id="header-help-btn" type="button" data-crisis-open
-                    class="header-help-btn text-sm font-bold px-3 py-2.5 rounded-2xl transition-colors whitespace-nowrap">
+                    class="header-help-btn text-small font-bold px-3 py-2.5 rounded-2xl transition-colors whitespace-nowrap">
                 <span id="header-help-label">Ayuda</span>
             </button>
-            <button id="install-app-button" class="hidden bg-inverse text-on-inverse text-[11px] font-bold px-3 py-2 rounded-xl hover:bg-inverse-hover transition-colors whitespace-nowrap" type="button">
+            <button id="install-app-button" class="hidden bg-inverse text-on-inverse text-caption font-medium px-3 py-2 rounded-xl hover:bg-inverse-hover transition-colors whitespace-nowrap" type="button">
                 Instalar app
             </button>
             <div class="relative">
@@ -88,21 +88,21 @@
                         <legend id="settings-lang-label" class="sr-only">Idioma</legend>
                         <div class="flex gap-1">
                             <button id="lang-btn-es" data-lang-btn="es" type="button" title="Español" aria-label="Español"
-                                    class="settings-option-btn w-9 h-9 flex items-center justify-center text-xs font-bold rounded-xl border border-line text-subtle transition-colors">ES</button>
+                                    class="settings-option-btn w-9 h-9 flex items-center justify-center text-caption font-medium rounded-xl border border-line text-subtle transition-colors">ES</button>
                             <button id="lang-btn-en" data-lang-btn="en" type="button" title="English" aria-label="English"
-                                    class="settings-option-btn w-9 h-9 flex items-center justify-center text-xs font-bold rounded-xl border border-line text-subtle transition-colors">EN</button>
+                                    class="settings-option-btn w-9 h-9 flex items-center justify-center text-caption font-medium rounded-xl border border-line text-subtle transition-colors">EN</button>
                         </div>
                     </fieldset>
                 </div>
                 <hr class="border-line my-2" aria-hidden="true">
                 <div id="auth-section"></div>
-                <p id="app-version-display" class="text-[10px] text-subtle text-right mt-2 select-none"></p>
+                <p id="app-version-display" class="text-caption text-subtle text-right mt-2 select-none"></p>
             </div>
             </div>
         </div>
     </header>
 
-    <div id="offline-banner" class="hidden items-center justify-center gap-1.5 py-1.5 px-4 bg-amber-50 border-b border-amber-200 text-amber-700 text-xs font-medium" aria-live="polite">
+    <div id="offline-banner" class="hidden items-center justify-center gap-1.5 py-1.5 px-4 bg-amber-50 border-b border-amber-200 text-amber-700 text-caption font-medium" aria-live="polite">
         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 8.98C21.34 6.36 17.66 4.75 13.6 4.75c-3.84 0-7.35 1.46-10.01 3.84L0 5.05C3.43 1.89 8.01 0 13 0c5.37 0 10.21 2.14 13.76 5.6L24 8.98zm-4.69 4.86L17 11.55c-1.07-1.05-2.54-1.69-4.19-1.69-1.66 0-3.13.64-4.19 1.7L6 8.96C7.66 7.33 9.79 6.3 12.81 6.3c2.54 0 4.84.98 6.5 2.54zM12 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm7.07-7.07L17 11c-.98-.97-2.31-1.57-3.77-1.57s-2.79.6-3.77 1.57L7 8.9C8.6 7.35 10.69 6.43 13 6.43c2.31 0 4.4.92 5.93 2.4l.14.1z"/></svg>
         <span id="offline-banner-text"></span>
     </div>
@@ -120,7 +120,7 @@
 
         <div class="px-4">
             <section id="recent-section" class="mb-6 hidden" aria-live="polite">
-                <h2 id="recent-title" class="text-sm font-medium text-muted mb-3">Vistas recientemente</h2>
+                <h2 id="recent-title" class="text-small font-medium text-muted mb-3">Vistas recientemente</h2>
                 <div id="recent-grid" class="flex gap-3 overflow-x-auto hide-scroll pb-2 pr-1"></div>
             </section>
 
@@ -132,19 +132,19 @@
     <div id="tab-checkin" class="tab-panel hidden px-4 pt-2">
         <div class="crisis-trigger w-full mb-4 py-4 px-5 rounded-2xl shadow-sm flex items-center justify-between gap-3">
             <div>
-                <p id="crisis-trigger-title" class="font-bold text-rose-800 text-sm">¿Sientes que todo te desborda?</p>
-                <p id="crisis-trigger-sub" class="text-rose-700 text-xs mt-1">Tres pasos para recuperar el piso</p>
+                <p id="crisis-trigger-title" class="font-bold text-rose-800 text-small">¿Sientes que todo te desborda?</p>
+                <p id="crisis-trigger-sub" class="text-rose-700 text-caption mt-1">Tres pasos para recuperar el piso</p>
             </div>
             <button id="crisis-trigger-btn" type="button"
-                class="shrink-0 bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl hover:bg-rose-800 transition-colors whitespace-nowrap">
+                class="shrink-0 bg-rose-700 text-white text-small font-bold px-3 py-2 rounded-xl hover:bg-rose-800 transition-colors whitespace-nowrap">
                 <span id="crisis-trigger-btn-label">Necesito ayuda ahora</span>
             </button>
         </div>
 
         <button id="quiz-trigger" type="button" class="quiz-trigger w-full mb-6 text-left py-4 px-5 bg-surface rounded-2xl shadow-sm flex items-center justify-between gap-3 hover:shadow-md transition-all">
             <div>
-                <p id="quiz-trigger-title" class="font-bold text-ink-2 text-sm">¿No sabes lo que sientes?</p>
-                <p id="quiz-trigger-sub" class="text-subtle text-xs mt-1">Descúbrelo en 3 preguntas</p>
+                <p id="quiz-trigger-title" class="font-bold text-ink-2 text-small">¿No sabes lo que sientes?</p>
+                <p id="quiz-trigger-sub" class="text-subtle text-caption mt-1">Descúbrelo en 3 preguntas</p>
             </div>
             <svg class="w-5 h-5 text-indigo-300 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
         </button>
@@ -153,8 +153,8 @@
 
         <div id="checkin-emotion-section" class="hidden">
             <div class="flex items-center justify-between mb-3">
-                <span id="checkin-selected-label" class="text-sm font-bold text-muted"></span>
-                <button id="checkin-reset-btn" type="button" class="text-xs font-medium text-subtle hover:text-muted transition-colors">Ver todas</button>
+                <span id="checkin-selected-label" class="text-small font-bold text-muted"></span>
+                <button id="checkin-reset-btn" type="button" class="text-caption font-medium text-subtle hover:text-muted transition-colors">Ver todas</button>
             </div>
             <div id="checkin-filtered-grid" class="grid grid-cols-1 gap-3 pb-4"></div>
         </div>
@@ -164,11 +164,11 @@
     <div id="tab-diario" class="tab-panel hidden">
         <div class="flex px-4 border-b border-line-soft">
             <button id="diary-subtab-entradas" type="button" data-diary-subtab="entradas"
-                class="diary-subtab flex-1 py-3 text-sm font-bold text-ink border-b-2 border-inverse -mb-px transition-colors">
+                class="diary-subtab flex-1 py-3 text-small font-bold text-ink border-b-2 border-inverse -mb-px transition-colors">
                 <span id="diary-subtab-entradas-label">Entradas</span>
             </button>
             <button id="diary-subtab-resumen" type="button" data-diary-subtab="resumen"
-                class="diary-subtab flex-1 py-3 text-sm font-bold text-subtle border-b-2 border-transparent -mb-px transition-colors">
+                class="diary-subtab flex-1 py-3 text-small font-bold text-subtle border-b-2 border-transparent -mb-px transition-colors">
                 <span id="diary-subtab-resumen-label">Resumen</span>
             </button>
         </div>
@@ -191,17 +191,17 @@
                 class="nav-tab nav-active flex-1 flex flex-col items-center justify-center py-2 gap-0.5 transition-colors"
                 aria-current="page">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-            <span id="nav-label-emociones" class="text-xs font-bold">Emociones</span>
+            <span id="nav-label-emociones" class="text-caption font-medium">Emociones</span>
         </button>
         <button id="nav-checkin" type="button" data-tab="checkin"
                 class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-subtle transition-colors">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-            <span id="nav-label-checkin" class="text-xs font-bold">¿Cómo estás?</span>
+            <span id="nav-label-checkin" class="text-caption font-medium">¿Cómo estás?</span>
         </button>
         <button id="nav-diario" type="button" data-tab="diario"
                 class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-subtle transition-colors">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-            <span id="nav-label-diario" class="text-xs font-bold">Diario</span>
+            <span id="nav-label-diario" class="text-caption font-medium">Diario</span>
         </button>
         <button id="nav-mapa" type="button" data-tab="mapa"
                 class="nav-tab flex-1 flex flex-col items-center justify-center py-2 gap-0.5 text-subtle transition-colors">
@@ -215,14 +215,14 @@
                 <line x1="13.6" y1="14.9" x2="18.4" y2="17.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                 <line x1="10.9" y1="5.8"  x2="5.4"  y2="17"   stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
             </svg>
-            <span id="nav-label-mapa" class="text-xs font-bold">Mapa</span>
+            <span id="nav-label-mapa" class="text-caption font-medium">Mapa</span>
         </button>
     </nav>
 
     <dialog id="crisis-panel" class="bg-canvas text-ink" aria-labelledby="crisis-heading">
         <div class="max-w-lg mx-auto p-6 pb-16">
             <div class="flex items-center justify-between mb-2">
-                <h2 id="crisis-heading" class="text-sm font-bold text-muted">Apoyo para un momento difícil</h2>
+                <h2 id="crisis-heading" class="text-small font-bold text-muted">Apoyo para un momento difícil</h2>
                 <button id="crisis-panel-close" type="button"
                     class="ml-auto text-subtle hover:text-ink-2 transition-colors p-1"
                     aria-label="Cerrar">
@@ -262,8 +262,8 @@
 
     <div id="ios-install-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-[55] p-4 sm:p-6 flex items-end sm:items-center justify-center">
         <div id="ios-install-panel" class="bg-surface rounded-3xl max-w-md w-full p-6 shadow-2xl">
-            <h3 id="ios-install-title" class="text-xl font-black text-ink mb-4">Instalar en iPhone/iPad</h3>
-            <ol class="space-y-3 text-ink-2 text-sm leading-relaxed">
+            <h3 id="ios-install-title" class="text-title font-bold text-ink mb-4">Instalar en iPhone/iPad</h3>
+            <ol class="space-y-3 text-ink-2 text-small leading-relaxed">
                 <li id="ios-install-step-1">1. Toca el botón Compartir de Safari (cuadro con flecha hacia arriba).</li>
                 <li id="ios-install-step-2">2. Selecciona "Añadir a pantalla de inicio".</li>
             </ol>
@@ -271,7 +271,7 @@
         </div>
     </div>
 
-    <div aria-hidden="true" class="fixed bottom-1 right-2 text-[10px] text-faint select-none pointer-events-none z-10">
+    <div aria-hidden="true" class="fixed bottom-1 right-2 text-caption text-faint select-none pointer-events-none z-10">
         <span id="build-version"></span>
     </div>
 
