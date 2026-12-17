@@ -57,7 +57,7 @@ function SelectedInfoPanel({ selected, grouped, nodes, t, onOpenDetail, onClearS
                     <button
                         id="map-open-btn"
                         onClick={onOpenDetail}
-                        class="text-xs font-bold text-blue-500 hover:text-blue-600 px-2 py-1 rounded-lg transition-colors"
+                        class="text-caption font-medium text-blue-500 hover:text-blue-600 px-2 py-1 rounded-lg transition-colors"
                     >
                         {t("openChip")}
                     </button>
@@ -78,7 +78,7 @@ function SelectedInfoPanel({ selected, grouped, nodes, t, onOpenDetail, onClearS
                     {Object.entries(grouped).map(([type, names]) => {
                         const rel = RELS[/** @type {RelationType} */ (type)];
                         return (
-                            <li key={type} class="flex items-start gap-2 text-sm leading-snug">
+                            <li key={type} class="flex items-start gap-2 text-small leading-snug">
                                 <span class="mt-1 shrink-0 inline-block w-2.5 h-2.5 rounded-full" style={`background:${rel.color}`} />
                                 <span>
                                     <strong class="text-ink-2">{t(rel.labelKey)}:</strong>{" "}
@@ -89,7 +89,7 @@ function SelectedInfoPanel({ selected, grouped, nodes, t, onOpenDetail, onClearS
                     })}
                 </ul>
             ) : (
-                <p class="text-xs text-subtle">{t("map.infoNone")}</p>
+                <p class="text-caption text-subtle">{t("map.infoNone")}</p>
             )}
         </div>
     );
@@ -113,7 +113,7 @@ function RelationLegend({ t, dark, activeTypes, onRelTypeToggle }) {
                             type="button"
                             data-rel-type={type}
                             aria-pressed={on}
-                            class={`flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-lg transition-colors ${on ? onTextC : offTextC} ${on ? onBgC : ""}`}
+                            class={`flex items-center gap-1 text-caption px-1.5 py-0.5 rounded-lg transition-colors ${on ? onTextC : offTextC} ${on ? onBgC : ""}`}
                             onClick={() => onRelTypeToggle(relType)}
                         >
                             <svg width="14" height="6" aria-hidden="true">
@@ -137,7 +137,7 @@ function QuadrantFilters({ t, activeC, inactiveC, effectiveQuadrant, onQuadrantC
                     type="button"
                     data-quad="all"
                     aria-pressed={effectiveQuadrant === null}
-                    class={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-colors ${effectiveQuadrant === null ? activeC : inactiveC}`}
+                    class={`text-caption font-medium px-2.5 py-0.5 rounded-full border transition-colors ${effectiveQuadrant === null ? activeC : inactiveC}`}
                     onClick={() => onQuadrantChange(null)}
                 >
                     {t("map.filterAll")}
@@ -151,7 +151,7 @@ function QuadrantFilters({ t, activeC, inactiveC, effectiveQuadrant, onQuadrantC
                             type="button"
                             data-quad={String(i)}
                             aria-pressed={isActive}
-                            class={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-colors ${isActive ? "" : inactiveC}`}
+                            class={`text-caption font-medium px-2.5 py-0.5 rounded-full border transition-colors ${isActive ? "" : inactiveC}`}
                             style={isActive ? `background-color:${cat.color};color:${cat.ink};border-color:${cat.color}` : ""}
                             onClick={() => onQuadrantChange(i)}
                         >
@@ -246,21 +246,21 @@ export function EmotionMapPanel({
                 <button
                     id="map-graph-btn"
                     onClick={onGraphView}
-                    class={`flex-1 py-2 text-sm font-bold rounded-xl border transition-colors ${view === "graph" ? activeC : inactiveC}`}
+                    class={`flex-1 py-2 text-small font-bold rounded-xl border transition-colors ${view === "graph" ? activeC : inactiveC}`}
                 >
                     {t("map.viewGraph")}
                 </button>
                 <button
                     id="map-quad-btn"
                     onClick={onQuadView}
-                    class={`flex-1 py-2 text-sm font-bold rounded-xl border transition-colors ${view === "quad" ? activeC : inactiveC}`}
+                    class={`flex-1 py-2 text-small font-bold rounded-xl border transition-colors ${view === "quad" ? activeC : inactiveC}`}
                 >
                     {t("map.viewQuad")}
                 </button>
                 <button
                     id="map-wheel-btn"
                     onClick={onWheelView}
-                    class={`flex-1 py-2 text-sm font-bold rounded-xl border transition-colors ${view === "wheel" ? activeC : inactiveC}`}
+                    class={`flex-1 py-2 text-small font-bold rounded-xl border transition-colors ${view === "wheel" ? activeC : inactiveC}`}
                 >
                     {t("map.viewWheel")}
                 </button>
@@ -283,7 +283,7 @@ export function EmotionMapPanel({
                     autocomplete="off"
                     placeholder={t("map.searchPlaceholder")}
                     defaultValue={nameFilter}
-                    class="w-full text-[13px] px-3 py-1.5 rounded-xl border transition-colors bg-surface border-line text-ink-2 placeholder:text-subtle"
+                    class="w-full text-small px-3 py-1.5 rounded-xl border transition-colors bg-surface border-line text-ink-2 placeholder:text-subtle"
                     onInput={onSearch}
                 />
                 <ul
@@ -292,7 +292,7 @@ export function EmotionMapPanel({
                 />
             </div>
 
-            <p id="map-hint" class="text-[11px] text-subtle mb-1.5 px-0.5">
+            <p id="map-hint" class="text-caption text-subtle mb-1.5 px-0.5">
                 {selected ? t("map.hintSelected") : t("map.hint")}
             </p>
 
@@ -300,7 +300,7 @@ export function EmotionMapPanel({
                 <svg id="map-svg" ref={svgRef} viewBox={`0 0 ${W} ${H}`} style="width:100%;display:block;touch-action:pan-y" role="img" aria-label={t("nav.mapa")} />
             </div>
 
-            <p id="map-empty" class={`${hasMatch ? "hidden" : ""} text-[13px] text-center text-subtle mt-4 py-2`}>
+            <p id="map-empty" class={`${hasMatch ? "hidden" : ""} text-small text-center text-subtle mt-4 py-2`}>
                 {t("map.searchEmpty")}
             </p>
 

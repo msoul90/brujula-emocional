@@ -241,7 +241,7 @@ export const es = {
         // metrics row
         totalEntries:     "Entradas",
         streak:           "Racha",
-        trend:            "vs. antes",
+        trend:            "Cambio",
         distinctEmotions: "Emociones",
         // narrative
         narrativeWeek:              "Esta semana",

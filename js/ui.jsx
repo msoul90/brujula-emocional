@@ -40,8 +40,8 @@ function CheckinCard({ cat, t, onClick }) {
             onClick={onClick}>
             {svgHtml
                 ? <span dangerouslySetInnerHTML={{ __html: svgHtml }} />
-                : <span class="text-3xl" aria-hidden="true">{cat.emoji}</span>}
-            <span class="font-black text-base leading-tight">{t(cat.labelKey)}</span>
+                : <span class="text-display" aria-hidden="true">{cat.emoji}</span>}
+            <span class="font-bold text-body leading-tight">{t(cat.labelKey)}</span>
         </button>
     );
 }
@@ -52,7 +52,7 @@ function EmotionCard({ e, getDisplayName, t, onSelect }) {
             style={`--ec:${e.color}; border-left:8px solid ${e.color}`}
             aria-label={`${t("openDetailAria")} ${getDisplayName(e.nombre)}`}
             onClick={(ev) => onSelect(e, ev.currentTarget)}>
-            <span class="font-bold text-lg text-ink-2">{getDisplayName(e.nombre)}</span>
+            <span class="text-title font-medium text-ink">{getDisplayName(e.nombre)}</span>
             <svg class="w-4 h-4 text-faint shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
             </svg>
@@ -70,7 +70,7 @@ function TechniqueSection({ emotionNombre, t, lang }) {
     return (
         <div>
             <button id="technique-toggle" type="button"
-                class="flex items-center gap-2 text-[11px] font-black text-indigo-500 uppercase tracking-widest w-full text-left px-1 mb-2"
+                class="technique-toggle flex items-center gap-2 text-small font-bold text-indigo-700 w-full text-left px-1 mb-2"
                 aria-expanded={String(open)}
                 onClick={() => setOpen(!open)}>
                 <svg id="technique-chevron"
@@ -82,13 +82,11 @@ function TechniqueSection({ emotionNombre, t, lang }) {
             </button>
             {open && (
                 <div id="technique-body" class="bg-indigo-50 border-2 border-indigo-100 rounded-2xl p-4">
-                    <p class="text-[10px] font-black text-indigo-700 uppercase tracking-widest mb-2">
-                        {t("technique.label")} · {data.name}
-                    </p>
+                    <p class="text-small font-bold text-indigo-900 mb-2">{data.name}</p>
                     <ol class="space-y-2">
                         {data.steps.map((s, i) => (
-                            <li key={`${data.name}-${s}`} class="flex gap-2 text-sm text-indigo-900 leading-snug">
-                                <span class="font-black text-indigo-600 shrink-0">{i + 1}.</span>
+                            <li key={`${data.name}-${s}`} class="flex gap-2 text-small text-indigo-900 leading-snug">
+                                <span class="font-bold text-indigo-700 shrink-0">{i + 1}.</span>
                                 <span>{s}</span>
                             </li>
                         ))}
@@ -104,7 +102,7 @@ function CopyButton({ text, t }) {
     if (typeof navigator === "undefined" || !navigator.clipboard) return null;
     return (
         <button id="copy-response-btn" type="button"
-            class="flex items-center gap-1 text-subtle hover:text-muted transition-colors text-[11px] font-bold"
+            class="flex items-center gap-1 text-subtle hover:text-muted transition-colors text-caption font-medium"
             aria-label={t("copyButton")}
             onClick={async () => {
                 await navigator.clipboard.writeText(text);
@@ -128,10 +126,7 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
 
     return (
         <div>
-            <div class="inline-block px-4 py-1 rounded-full mb-2" style={`background-color:${e.color}; color:${quoteTextColor}`}>
-                <span class="text-xs font-black uppercase tracking-widest">{t("emotionTag")}</span>
-            </div>
-            <h2 id="modal-emotion-title" class="text-4xl font-black mb-6 text-ink">{getDisplayName(e.nombre)}</h2>
+            <h2 id="modal-emotion-title" class="text-display font-bold mb-6 text-ink">{getDisplayName(e.nombre)}</h2>
 
             <div class="space-y-6">
                 <div class="grid grid-cols-1 gap-4">
@@ -141,8 +136,8 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
                         { labelKey: "functionLabel", field: "funcion" },
                     ].map(({ labelKey, field }) => (
                         <div key={field} class="bg-sunken p-4 rounded-2xl">
-                            <p class="text-[11px] font-black text-subtle uppercase tracking-widest mb-1">{t(labelKey)}</p>
-                            <p class="text-ink-2 leading-relaxed font-medium">{getEmotionField(e, field)}</p>
+                            <p class="text-small font-bold text-subtle mb-1">{t(labelKey)}</p>
+                            <p class="text-ink-2 leading-relaxed">{getEmotionField(e, field)}</p>
                         </div>
                     ))}
                 </div>
@@ -152,13 +147,13 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
                     <svg class="absolute -top-2 -left-2 text-black/10 w-16 h-16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/>
                     </svg>
-                    <p class="text-[11px] font-black uppercase tracking-widest mb-2" style={`color:${quoteLabelColor}`}>{t("messageLabel")}</p>
-                    <p class="text-[1.45rem] sm:text-[1.65rem] font-serif italic leading-[1.35] sm:leading-snug"
-                        style={`color:${quoteTextColor}`}>"{getEmotionField(e, "mensaje")}"</p>
+                    <p class="text-small font-bold mb-2" style={`color:${quoteLabelColor}`}>{t("messageLabel")}</p>
+                    <p class="text-display font-medium leading-snug"
+                        style={`color:${quoteTextColor}`}>“{getEmotionField(e, "mensaje")}”</p>
                 </div>
 
                 <div>
-                    <p class="text-[11px] font-black text-amber-600 uppercase tracking-widest mb-2 px-1">{t("impulseLabel")}</p>
+                    <p class="text-small font-bold text-amber-800 mb-2 px-1">{t("impulseLabel")}</p>
                     <div class="bg-amber-50 border-2 border-amber-100 p-4 rounded-2xl">
                         <p class="text-amber-900 font-bold leading-relaxed">{getEmotionField(e, "impulso")}</p>
                     </div>
@@ -166,7 +161,7 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
 
                 <div>
                     <div class="flex items-center justify-between mb-2 px-1">
-                        <p class="text-[11px] font-black text-subtle uppercase tracking-widest">{t("responseLabel")}</p>
+                        <p class="text-small font-bold text-subtle">{t("responseLabel")}</p>
                         <CopyButton text={getEmotionField(e, "respuesta")} t={t} />
                     </div>
                     <div class="bg-emerald-50 border-2 border-emerald-100 p-4 rounded-2xl">
@@ -178,18 +173,18 @@ function ModalContent({ e, t, getDisplayName, getEmotionField, relaciones, emoci
 
                 {maskedEmotions.length > 0 && (
                     <div class="border-t border-line-soft pt-4">
-                        <p class="text-[11px] font-black text-violet-500 uppercase tracking-widest mb-2 px-1">{t("map.relEnmascara")}</p>
+                        <p class="text-small font-bold text-violet-700 mb-2 px-1">{t("map.relEnmascara")}</p>
                         <div class="flex flex-wrap gap-2 mb-2">
                             {maskedEmotions.map((m) => (
                                 <button key={m.nombre} type="button"
-                                    class="masked-chip px-3 py-1.5 rounded-full text-sm font-bold transition-opacity hover:opacity-80"
+                                    class="masked-chip px-3 py-1.5 rounded-full text-small font-bold transition-opacity hover:opacity-80"
                                     style={`background-color:${m.color}; color:${getReadableTextColor(m.color)}`}
                                     onClick={() => onShowDetail(m)}>
                                     {getDisplayName(m.nombre)}
                                 </button>
                             ))}
                         </div>
-                        <p class="text-xs text-subtle px-1">{t("masksHint")}</p>
+                        <p class="text-caption text-subtle px-1">{t("masksHint")}</p>
                     </div>
                 )}
             </div>
@@ -217,25 +212,25 @@ function DiaryInlineForm({ t, onSave, onCancel }) {
     }
 
     if (saved) {
-        return <p class="text-emerald-600 font-bold text-sm text-center py-2">✓ {t("diary.addedFeedback")}</p>;
+        return <p class="text-emerald-600 font-bold text-small text-center py-2">✓ {t("diary.addedFeedback")}</p>;
     }
 
     return (
         <div>
-            <label for="diary-inline-note" class="text-[11px] font-black text-subtle uppercase tracking-widest mb-2 block">
+            <label for="diary-inline-note" class="text-caption font-medium text-subtle mb-2 block">
                 {t("diary.noteLabel")}
             </label>
             <textarea id="diary-inline-note" rows={2} placeholder={t("diary.notePlaceholder")}
-                class="w-full bg-sunken border border-line rounded-xl p-3 text-sm text-ink-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
+                class="w-full bg-sunken border border-line rounded-xl p-3 text-small text-ink-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
             <div class="mb-3">
-                <p class="text-[10px] font-black text-subtle uppercase tracking-widest mb-2">{t("diary.tagLabel")}</p>
+                <p class="text-caption font-medium text-subtle mb-2">{t("diary.tagLabel")}</p>
                 <div class="flex flex-wrap gap-1.5">
                     {DIARY_TAGS.map((tag) => {
                         const active = selectedTags.has(tag);
                         const label = t(`diary.tag${tag.charAt(0).toUpperCase()}${tag.slice(1)}`);
                         return (
                             <button key={tag} type="button"
-                                class={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${active ? "bg-inverse text-on-inverse" : "bg-fill text-subtle hover:bg-fill-strong"}`}
+                                class={`px-3 py-1 rounded-full text-caption font-medium transition-colors ${active ? "bg-inverse text-on-inverse" : "bg-fill text-subtle hover:bg-fill-strong"}`}
                                 onClick={() => toggleTag(tag)}>
                                 {label}
                             </button>
@@ -245,11 +240,11 @@ function DiaryInlineForm({ t, onSave, onCancel }) {
             </div>
             <div class="flex gap-2">
                 <button type="button" onClick={handleSave}
-                    class="flex-1 bg-inverse text-on-inverse py-2.5 rounded-xl font-bold text-sm hover:bg-inverse-hover transition-colors">
+                    class="flex-1 bg-inverse text-on-inverse py-2.5 rounded-xl font-bold text-small hover:bg-inverse-hover transition-colors">
                     {t("diary.saveButton")}
                 </button>
                 <button type="button" onClick={onCancel}
-                    class="flex-1 bg-fill text-muted py-2.5 rounded-xl font-bold text-sm hover:bg-fill-strong transition-colors">
+                    class="flex-1 bg-fill text-muted py-2.5 rounded-xl font-bold text-small hover:bg-fill-strong transition-colors">
                     {t("diary.cancelButton")}
                 </button>
             </div>
@@ -307,7 +302,7 @@ export function createUI({
                     const displayName = getDisplayName(emotion.nombre);
                     return (
                         <button key={emotion.nombre} type="button"
-                            class="emotion-card recent-emotion-card shrink-0 w-20 h-20 rounded-full shadow-sm flex items-center justify-center text-center px-2 text-[11px] font-bold leading-tight text-ink-2"
+                            class="emotion-card recent-emotion-card shrink-0 w-20 h-20 rounded-full shadow-sm flex items-center justify-center text-center px-2 text-caption font-medium leading-tight text-ink-2"
                             style={`--ec:${emotion.color}`}
                             aria-label={`${t("openEmotionAria")} ${displayName}`}
                             title={displayName}
@@ -335,7 +330,7 @@ export function createUI({
                 {!visible.length && (
                     <div class="search-empty-state bg-surface rounded-2xl p-5 text-center shadow-sm border border-line">
                         <p class="text-ink-2 font-bold mb-1">{t("emptyTitle")}</p>
-                        <p class="text-subtle text-sm">{t("emptyHint")}</p>
+                        <p class="text-subtle text-small">{t("emptyHint")}</p>
                     </div>
                 )}
             </>,

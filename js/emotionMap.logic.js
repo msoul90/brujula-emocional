@@ -591,7 +591,7 @@ export function buildWheelSvgBody(wheelData, sel, { t, activeTypes, activeQuadra
             const catTextC = dark ? "#f1f5f9" : cat.ink;
             const [lx, ly] = polarPoint(cx, cy, (catRingInner + catRingOuter) / 2, cat.midAngle);
             return `<path d="${donutSegmentPath(cx, cy, catRingInner, catRingOuter, cat.startAngle, cat.endAngle)}" fill="${bgC}" stroke="${strokeC}" stroke-width="1.5"/>
-            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="${catTextC}">${escHtml(t(cat.labelKey).toUpperCase())}</text>`;
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="${catTextC}">${escHtml(t(cat.labelKey))}</text>`;
         })
         .join("");
 
@@ -650,7 +650,7 @@ export function buildWheelSvgBody(wheelData, sel, { t, activeTypes, activeQuadra
         const hubLbl = selNode.label.length > 14 ? selNode.label.slice(0, 13) + "…" : selNode.label;
         hubStr += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${selNode.color}" stroke-width="3" stroke-linecap="round"/>
         <circle cx="${cx}" cy="${cy}" r="5" fill="${selNode.color}"/>
-        <text x="${cx}" y="${(cy + hubRadius * 0.55).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${labelFill}">${escHtml(hubLbl)}</text>`;
+        <text x="${cx}" y="${(cy + hubRadius * 0.55).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${labelFill}">${escHtml(hubLbl)}</text>`;
     } else {
         hubStr += compassGlyph(cx, cy, hubRadius, dark);
     }

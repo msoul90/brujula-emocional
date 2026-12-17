@@ -231,6 +231,18 @@ Custom styles in `styles.css` (card transitions, focus rings, scrollbar hiding, 
 | `inverse`, `inverse-hover`, `on-inverse` | High-emphasis neutral buttons (dark in light mode, light in dark mode) |
 | `accent` | Brand: focus, active navigation |
 
+**Typography.** One family, Atkinson Hyperlegible Next, self-hosted at `pwa/fonts/` (latin subset, variable, OFL-1.1). `tailwind.config.js` *replaces* Tailwind's default sizes and weights, so only these exist (`text-xs`, `text-[11px]`, `font-black` do not compile):
+
+| Size | px / line-height | Use |
+| --- | --- | --- |
+| `text-caption` | 12 / 16 | Meta, chips, dates, nav labels (with `font-medium`) |
+| `text-small` | 14 / 20 | Labels, secondary text, buttons |
+| `text-body` | 16 / 24 | Reading text |
+| `text-title` | 20 / 28 | Section and dialog headings, emotion list names |
+| `text-display` | 28 / 36 | Emotion name and message quote in the detail modal |
+
+Weights: `font-normal` (400), `font-medium` (500), `font-bold` (700). Labels are sentence case: no `uppercase`, no letter-spacing, no italics (the italic face is not shipped). SVG text in the emotion map and body map sets `font-size`/`font-weight` attributes directly; keep them on the same scale. The share image (`js/emotionCanvas.js`) uses the same family.
+
 Use `bg-surface`, `text-subtle`, `border-line`… instead of `bg-white` / `text-slate-*`. `darkMode: "class"` is enabled for rare `dark:` exceptions. Non-neutral colours (emotion tints, mood cards, amber/emerald modal sections, crisis) keep explicit dark values at the end of `styles.css`. SVG colours computed in JS (emotion map, body map) still branch on `isDarkMode()`.
 
 ## Service worker versioning

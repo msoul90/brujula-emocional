@@ -124,7 +124,7 @@ function ZoneChips({ zones, selectedZones, t, onRemove }) {
     return (
         <div class="flex flex-wrap gap-1.5 mb-4 min-h-[28px]">
             {selected.map(z => (
-                <span key={z.id} class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full text-white"
+                <span key={z.id} class="inline-flex items-center gap-1 text-caption font-medium px-2.5 py-1 rounded-full text-white"
                     style={`background:${z.color}`}>
                     {t(z.labelKey)}
                     <button type="button" aria-label={`Quitar ${t(z.labelKey)}`}
@@ -144,22 +144,22 @@ function ZoneChips({ zones, selectedZones, t, onRemove }) {
 function ResultSection({ matching, selectedZones, t, getDisplayName, onSelect, onDismiss }) {
     const emptyC = "text-subtle";
     if (selectedZones.size === 0) {
-        return <p class={`text-sm text-center ${emptyC} py-3 px-2`}>{t("body.tapPrompt")}</p>;
+        return <p class={`text-small text-center ${emptyC} py-3 px-2`}>{t("body.tapPrompt")}</p>;
     }
     if (matching.length === 0) {
-        return <p class={`text-sm text-center ${emptyC} py-3 px-2`}>{t("body.noMatch")}</p>;
+        return <p class={`text-small text-center ${emptyC} py-3 px-2`}>{t("body.noMatch")}</p>;
     }
     const titleC = "text-subtle";
     return (
         <div>
-            <p class={`text-[11px] font-black ${titleC} uppercase tracking-widest mb-3`}>{t("body.resultTitle")}</p>
+            <p class={`text-caption font-medium ${titleC} mb-3`}>{t("body.resultTitle")}</p>
             <div class="space-y-2">
                 {matching.map(e => (
                     <button key={e.nombre} type="button"
                         class="w-full text-left px-4 py-3 rounded-2xl flex items-center gap-3 transition-all hover:shadow-md"
                         style={`background:${e.color}25; border-left:5px solid ${e.color}`}
                         onClick={() => { onDismiss(); onSelect(e); }}>
-                        <span class="font-bold text-sm" style={`color:${e.text}`}>{getDisplayName(e.nombre)}</span>
+                        <span class="font-bold text-small" style={`color:${e.text}`}>{getDisplayName(e.nombre)}</span>
                         <svg class="ml-auto w-4 h-4 opacity-60 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={`color:${e.text}`}><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
                     </button>
                 ))}
@@ -186,7 +186,7 @@ function BodyMapPanel({ t, zones, rects, selectedZones, mode, matching, lineColo
     return (
         <div>
             <div class="flex items-center justify-between mb-5">
-                <h2 class={`text-xl font-black ${headerC}`}>{t("body.mapTitle")}</h2>
+                <h2 class={`text-title font-bold ${headerC}`}>{t("body.mapTitle")}</h2>
                 <button type="button" aria-label="Cerrar" onClick={onClose}
                     class={`w-8 h-8 flex items-center justify-center rounded-full ${closeRingC} transition-colors`}>
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -197,11 +197,11 @@ function BodyMapPanel({ t, zones, rects, selectedZones, mode, matching, lineColo
 
             <div class={`flex gap-1 mb-4 p-1 rounded-xl ${toggleBgC}`}>
                 <button type="button" onClick={() => onModeChange("simple")}
-                    class={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${mode === "simple" ? activeC : inactiveC}`}>
+                    class={`flex-1 py-1.5 text-caption font-medium rounded-lg transition-colors ${mode === "simple" ? activeC : inactiveC}`}>
                     {t("body.modeSimple")}
                 </button>
                 <button type="button" onClick={() => onModeChange("detailed")}
-                    class={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${mode === "detailed" ? activeC : inactiveC}`}>
+                    class={`flex-1 py-1.5 text-caption font-medium rounded-lg transition-colors ${mode === "detailed" ? activeC : inactiveC}`}>
                     {t("body.modeDetailed")}
                 </button>
             </div>
@@ -221,12 +221,12 @@ function BodyMapPanel({ t, zones, rects, selectedZones, mode, matching, lineColo
 
             {selectedZones.size > 0 && (
                 <button type="button" onClick={onClear}
-                    class={`mt-4 w-full py-2.5 rounded-2xl text-sm font-bold transition-colors ${clearBtnC}`}>
+                    class={`mt-4 w-full py-2.5 rounded-2xl text-small font-bold transition-colors ${clearBtnC}`}>
                     {t("body.clear")}
                 </button>
             )}
             <button type="button" onClick={onSwitchToQuiz}
-                class={`mt-2 w-full py-2.5 text-sm font-medium transition-colors ${toQuizC}`}>
+                class={`mt-2 w-full py-2.5 text-small font-medium transition-colors ${toQuizC}`}>
                 ← {t("quiz.tabQuestions")}
             </button>
         </div>
