@@ -340,8 +340,13 @@ export const EMOTION_RELATIONS = [
     { from: "Placer",        to: "Alegría",       type: "coexiste"  },
     { from: "Calma",         to: "Alivio",        type: "coexiste"  },
     { from: "Orgullo",       to: "Alegría",       type: "coexiste"  },
+    { from: "Disgusto",      to: "Enojo",         type: "coexiste"  },
+    { from: "Celos",         to: "Miedo",         type: "coexiste"  },
+    { from: "Rechazo",       to: "Soledad",       type: "coexiste"  },
+    { from: "Nostalgia",     to: "Alegría",       type: "coexiste"  },
     // Puede escalar a
     { from: "Irritabilidad", to: "Enojo",         type: "escala_a"  },
+    { from: "Celos",         to: "Enojo",         type: "escala_a"  },
     { from: "Frustración",   to: "Enojo",         type: "escala_a"  },
     { from: "Preocupación",  to: "Ansiedad",      type: "escala_a"  },
     { from: "Ansiedad",      to: "Angustia",      type: "escala_a"  },

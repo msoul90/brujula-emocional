@@ -158,9 +158,9 @@ export const en = {
 
     // ── Map ───────────────────────────────────────────────────────────────────
     map: {
-        viewGraph:       "Graph",
-        viewQuad:        "Quadrants",
+        viewConnections: "Connections",
         viewWheel:       "Wheel",
+        viewLabel:       "Map view",
         relCoexiste:     "Often coexist",
         relEscalaA:      "Can escalate to",
         relEscalaDesde:  "Can grow out of",
@@ -169,12 +169,16 @@ export const en = {
         relOpuesta:      "Opposite emotion",
         infoNone:        "No registered connections",
         legendLabel:     "Map legend",
-        searchPlaceholder: "Search emotion in map...",
-        filterAll:       "All",
-        hint:            "Tap an emotion to see its connections · Use the legend to filter types",
-        hintSelected:    "Tap outside the node to return to the full map",
-        clearSelection:  "Clear selection",
-        searchEmpty:     "No emotion found in the map",
+        pickPrompt:      "Pick an emotion to see where it can come from, where it can lead and what it often comes with.",
+        count:           "{n} related",
+        countOne:        "1 related",
+        countNone:       "No connections",
+        back:            "All emotions",
+        openEmotion:     "View emotion",
+        wheelLabel:      "Wheel of emotions by mood",
+        wheelHint:       "Tap an emotion to see its connections.",
+        searchPlaceholder: "Search emotion",
+        searchEmpty:     "We couldn't find that emotion",
     },
 
     // ── Body map ──────────────────────────────────────────────────────────────

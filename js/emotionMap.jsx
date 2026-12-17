@@ -1,22 +1,19 @@
 // @ts-check
 import { render } from "preact";
-import { normalizeText } from "./utils.js";
 import {
-    RELS,
-    buildForceData,
-    buildQuadData,
+    buildRelationGraph,
+    buildGroupedRelations,
     buildWheelData,
-    escAttr,
-    escHtml,
-    graphHeightFor,
+    connectionCounts,
     wheelSizeFor,
 } from "./emotionMap.logic.js";
 import { EmotionMapPanel } from "./emotionMap.view.jsx";
 import { emit } from "./bus.js";
 
-/** @typedef {import('./emotionMap.logic.js').RelationType} RelationType */
-/** @typedef {import('./emotionMap.logic.js').GraphData} GraphData */
 /** @typedef {import('./emotionMap.logic.js').MapView} MapView */
+/** @typedef {import('./emotionMap.logic.js').WheelData} WheelData */
+/** @typedef {import('./emotionMap.logic.js').MapNode} MapNode */
+/** @typedef {import('./emotionMap.logic.js').MapEdge} MapEdge */
 /** @typedef {{ click: (ev: MouseEvent) => void, keydown: (ev: KeyboardEvent) => void }} SvgEventHandler */
 
 function containerW() {
@@ -24,6 +21,9 @@ function containerW() {
 }
 
 /**
+ * Emotion map tab: "Conexiones" (pick an emotion, see what leads to it, what
+ * it leads to and what goes with it) and "Rueda" (every emotion by mood).
+ * Both views share the selected emotion.
  * @param {{
  *   emociones: import('./data/emotions.js').Emotion[],
  *   getDisplayName: import('./types.js').GetDisplayNameFn,
@@ -32,197 +32,131 @@ function containerW() {
  */
 export function createEmotionMap({ emociones, getDisplayName, t }) {
     /** @type {MapView} */
-    let view = "graph";
+    let view = "connections";
     /** @type {string | null} */
     let selected = null;
-    let nameFilter = "";
-    /** @type {Set<RelationType>} */
-    let activeTypes = new Set(/** @type {RelationType[]} */ (Object.keys(RELS)));
-    /** @type {number | null} */
-    let activeQuadrant = null;
-    /** @type {(GraphData & { H: number }) | null} */
-    let forceData = null;
-    /** @type {(GraphData & { H: number }) | null} */
-    let quadData = null;
-    /** @type {(import('./emotionMap.logic.js').WheelData & { H: number }) | null} */
+    let query = "";
+    /** @type {{ nodes: MapNode[], edges: MapEdge[] } | null} */
+    let graph = null;
+    /** @type {Record<string, number>} */
+    let counts = {};
+    /** @type {WheelData | null} */
     let wheelData = null;
-    let lastW = 0;
-    /** @type {number | null} */
-    let searchDebounce = null;
 
     function ensureData() {
-        const W = containerW();
-        if (!forceData || Math.abs(W - lastW) > 20) {
-            lastW = W;
-            const gH = graphHeightFor(W, emociones.length, forceData?.edges.length ?? 35);
-            forceData = { ...buildForceData(emociones, getDisplayName, W, gH), H: gH };
-            quadData = null;
-            wheelData = null;
+        if (!graph) {
+            graph = buildRelationGraph(emociones, getDisplayName);
+            counts = connectionCounts(graph.nodes, graph.edges);
         }
-        if (!quadData) {
-            quadData = buildQuadData(emociones, getDisplayName, containerW());
-        }
-        if (!wheelData) {
-            const size = wheelSizeFor(containerW());
-            wheelData = { ...buildWheelData(emociones, getDisplayName, size), H: size };
+        const size = wheelSizeFor(containerW());
+        if (!wheelData || Math.abs(wheelData.size - size) > 20) {
+            wheelData = buildWheelData(emociones, getDisplayName, size);
         }
     }
 
-    function flushSearch() {
-        render_();
-        requestAnimationFrame(() => populateSuggestions(nameFilter));
+    /**
+     * After moving to another emotion, bring its card into view and give it
+     * focus so keyboard and screen-reader users land on the new emotion.
+     */
+    function focusSelected() {
+        requestAnimationFrame(() => {
+            const title = document.getElementById("map-selected-title");
+            if (!title) return;
+            title.focus({ preventScroll: true });
+            const anchorId = view === "connections" ? "map-content" : "map-info-panel";
+            const anchor = document.getElementById(anchorId);
+            const top = anchor?.getBoundingClientRect().top ?? 0;
+            if (top < 0 || top > window.innerHeight * 0.6) {
+                anchor?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        });
     }
+
+    /** @param {string | null} nombre */
+    function select(nombre) {
+        selected = nombre;
+        render_();
+        if (nombre) focusSelected();
+    }
+
+    /** @param {EventTarget | null} target @returns {string | null | undefined} undefined when not on a wedge */
+    function wedgeName(target) {
+        if (!(target instanceof Element)) return undefined;
+        const node = target.closest(".map-node");
+        if (!node) return undefined;
+        return /** @type {HTMLElement} */ (node).dataset.nombre ?? null;
+    }
+
+    /** @type {SvgEventHandler} */
+    const svgEventHandler = {
+        click: (ev) => {
+            const nombre = wedgeName(ev.target);
+            if (nombre === undefined) {
+                selected = null;
+                render_();
+                return;
+            }
+            if (nombre === selected) select(null);
+            else {
+                selected = nombre;
+                render_();
+            }
+        },
+        keydown: (ev) => {
+            if (ev.key !== "Enter" && ev.key !== " ") return;
+            const nombre = wedgeName(ev.target);
+            if (!nombre) return;
+            ev.preventDefault();
+            selected = selected === nombre ? null : nombre;
+            render_();
+        },
+    };
 
     function render_() {
         const wrap = document.getElementById("map-content");
         if (!wrap) return;
         ensureData();
-
-        const currentData = view === "graph" ? forceData : view === "quad" ? quadData : wheelData;
-        if (!currentData) return;
-        const { nodes, edges, H } = currentData;
-        const W = view === "wheel" ? currentData.H : containerW();
-        const dark = document.documentElement.classList.contains("dark");
-
-        /** @type {SvgEventHandler} */
-        const svgEventHandler = {
-            click: (ev) => {
-                const target = ev.target;
-                if (!(target instanceof Element)) return;
-                const node = target.closest(".map-node");
-                if (!node) {
-                    selected = null;
-                    render_();
-                    return;
-                }
-                const nombre = /** @type {HTMLElement} */ (node).dataset.nombre;
-                selected = selected === nombre ? null : nombre;
-                render_();
-            },
-            keydown: (ev) => {
-                if (ev.key !== "Enter" && ev.key !== " ") return;
-                const target = ev.target;
-                if (!(target instanceof Element)) return;
-                const node = target.closest(".map-node");
-                if (!node) return;
-                ev.preventDefault();
-                const nombre = /** @type {HTMLElement} */ (node).dataset.nombre;
-                selected = selected === nombre ? null : nombre;
-                render_();
-            },
-        };
+        if (!graph || !wheelData) return;
 
         render(
             <EmotionMapPanel
                 view={view}
                 selected={selected}
-                nameFilter={nameFilter}
-                activeTypes={activeTypes}
-                activeQuadrant={activeQuadrant}
-                nodes={nodes}
-                edges={edges}
-                H={H}
-                W={W}
+                query={query}
+                emociones={emociones}
+                getDisplayName={getDisplayName}
+                counts={counts}
+                groups={buildGroupedRelations(selected, graph.nodes, graph.edges)}
+                wheelData={wheelData}
                 t={t}
-                dark={dark}
-                canvasBg={dark ? "#0f172a" : "#f8fafc"}
-                onGraphView={() => {
-                    view = "graph";
-                    selected = null;
+                onView={(v) => {
+                    view = v;
                     render_();
                 }}
-                onQuadView={() => {
-                    view = "quad";
-                    selected = null;
+                onQuery={(q) => {
+                    query = q;
                     render_();
                 }}
-                onWheelView={() => {
-                    view = "wheel";
+                onPick={select}
+                onBack={() => {
+                    const from = selected;
                     selected = null;
                     render_();
-                }}
-                wheelExtras={view === "wheel" ? wheelData : null}
-                onRelTypeToggle={(type) => {
-                    if (activeTypes.has(type)) activeTypes.delete(type);
-                    else activeTypes.add(type);
-                    render_();
-                }}
-                onQuadrantChange={(q) => {
-                    activeQuadrant = q;
-                    selected = null;
-                    render_();
+                    requestAnimationFrame(() => {
+                        const chip = from && document.querySelector(`#map-picker [data-nombre="${CSS.escape(from)}"]`);
+                        if (chip instanceof HTMLElement) {
+                            chip.focus({ preventScroll: true });
+                            chip.scrollIntoView({ block: "center" });
+                        }
+                    });
                 }}
                 onOpenDetail={() => {
                     if (selected) emit("emotion:select", { nombre: selected });
-                }}
-                onClearSelection={() => {
-                    selected = null;
-                    nameFilter = "";
-                    render_();
-                }}
-                onSearch={(ev) => {
-                    const target = /** @type {HTMLInputElement} */ (ev.currentTarget ?? ev.target);
-                    nameFilter = target.value;
-                    selected = null;
-                    if (searchDebounce) globalThis.clearTimeout(searchDebounce);
-                    searchDebounce = globalThis.setTimeout(flushSearch, 120);
                 }}
                 svgEventHandler={svgEventHandler}
             />,
             wrap
         );
-
-        if (selected) {
-            requestAnimationFrame(() => {
-                document.getElementById("map-info-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            });
-        }
-    }
-
-    /** @param {string} value */
-    function populateSuggestions(value) {
-        const wrap = document.getElementById("map-content");
-        const suggestionsList = wrap?.querySelector("#map-suggestions");
-        if (!suggestionsList) return;
-        const norm = normalizeText(value);
-        if (!norm) {
-            suggestionsList.classList.add("hidden");
-            return;
-        }
-        const itemC = "text-ink-2 hover:bg-fill active:bg-fill-strong";
-        const matches = emociones.filter((e) => normalizeText(getDisplayName(e.nombre)).includes(norm)).slice(0, 8);
-        if (!matches.length) {
-            suggestionsList.classList.add("hidden");
-            return;
-        }
-        suggestionsList.innerHTML = matches
-            .map(
-                (e) => `<li role="option" tabindex="-1" data-nombre="${escAttr(e.nombre)}"
-                class="px-3 py-2 text-small cursor-pointer transition-colors ${itemC}">
-                ${escHtml(getDisplayName(e.nombre))}
-            </li>`
-            )
-            .join("");
-        suggestionsList.classList.remove("hidden");
-
-        const suggestionsEl = /** @type {HTMLElement} */ (suggestionsList);
-        suggestionsEl.onmousedown = (ev) => ev.preventDefault();
-        suggestionsEl.onclick = (ev) => {
-            const target = ev.target;
-            if (!(target instanceof Element)) return;
-            const li = target.closest("li[data-nombre]");
-            if (!li) return;
-            const nombre = /** @type {HTMLElement} */ (li).dataset.nombre;
-            const e = emociones.find((em) => em.nombre === nombre);
-            if (e) {
-                nameFilter = getDisplayName(e.nombre);
-                selected = e.nombre;
-                const searchInput = document.getElementById("map-search");
-                if (searchInput instanceof HTMLInputElement) searchInput.value = nameFilter;
-                suggestionsList.classList.add("hidden");
-                render_();
-            }
-        };
     }
 
     function renderForTab() {
@@ -230,10 +164,9 @@ export function createEmotionMap({ emociones, getDisplayName, t }) {
     }
 
     function onLanguageChanged() {
-        nameFilter = "";
-        if (forceData) for (const n of forceData.nodes) n.label = getDisplayName(n.nombre);
-        if (quadData) for (const n of quadData.nodes) n.label = getDisplayName(n.nombre);
-        if (wheelData) for (const n of wheelData.nodes) n.label = getDisplayName(n.nombre);
+        query = "";
+        graph = null;
+        wheelData = null;
         if (document.getElementById("map-content")) render_();
     }
 

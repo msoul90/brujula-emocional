@@ -1,19 +1,17 @@
 import { describe, it, expect } from "vitest";
 import {
     escHtml, escAttr,
-    graphHeightFor,
-    hasNodeMatch,
     buildGroupedRelations,
-    buildEdges,
+    buildRelationGraph,
+    connectionCounts,
     isDirectional,
-    pullBack,
-    endAtCircle,
     RELS,
+    WHEEL_LABEL_MIN_FONT,
     wheelSizeFor,
     buildWheelData,
     fitWedgeLabel,
 } from "../js/emotionMap.logic.js";
-import { emociones, MOOD_CATEGORIES } from "../js/data/emotions.js";
+import { emociones, MOOD_CATEGORIES, EMOTION_RELATIONS } from "../js/data/emotions.js";
 
 describe("escHtml", () => {
     it("escapa & < >", () => {
@@ -49,64 +47,11 @@ describe("escAttr", () => {
 
 // Constantes internas: GRAPH_H_NARROW=430, GRAPH_H_SMALL=410, GRAPH_H_DEFAULT=460
 // BP_NARROW=360, BP_SMALL=420, MIN_H=420, MAX_H=560
-describe("graphHeightFor", () => {
-    it("usa altura estrecha para anchos pequeños (< 360)", () => {
-        const h = graphHeightFor(300, 20, 28);
-        expect(h).toBe(430);
-    });
-
-    it("usa base estrecha para anchos medianos (360 ≤ w < 420), con piso de 420", () => {
-        const h = graphHeightFor(390, 20, 28);
-        expect(h).toBe(420);
-    });
-
-    it("usa altura por defecto para anchos normales (≥ 420)", () => {
-        const h = graphHeightFor(500, 20, 28);
-        expect(h).toBe(460);
-    });
-
-    it("incrementa la altura con más nodos", () => {
-        const base = graphHeightFor(500, 20, 28);
-        const more = graphHeightFor(500, 30, 28);
-        expect(more).toBeGreaterThan(base);
-    });
-
-    it("no supera el máximo de 560", () => {
-        expect(graphHeightFor(500, 200, 200)).toBeLessThanOrEqual(560);
-    });
-
-    it("no baja del mínimo de 420", () => {
-        expect(graphHeightFor(500, 0, 0)).toBeGreaterThanOrEqual(420);
-    });
-});
-
 const nodes = [
     { nombre: "Calma",    label: "Calma",    color: "#abc", x: 0, y: 0 },
     { nombre: "Ansiedad", label: "Anxiety",  color: "#def", x: 1, y: 1 },
     { nombre: "Alegría",  label: "Alegría",  color: "#f00", x: 2, y: 2 },
 ];
-
-describe("hasNodeMatch", () => {
-    it("devuelve true si hay un nodo seleccionado (sin importar el filtro)", () => {
-        expect(hasNodeMatch(nodes, "xyz", "Calma")).toBe(true);
-    });
-
-    it("devuelve true si el filtro está vacío", () => {
-        expect(hasNodeMatch(nodes, "", null)).toBe(true);
-    });
-
-    it("devuelve true si algún label coincide con el filtro", () => {
-        expect(hasNodeMatch(nodes, "Calma", null)).toBe(true);
-    });
-
-    it("devuelve true con coincidencia parcial insensible a mayúsculas", () => {
-        expect(hasNodeMatch(nodes, "anxiety", null)).toBe(true);
-    });
-
-    it("devuelve false si ningún label coincide", () => {
-        expect(hasNodeMatch(nodes, "zzz_noexiste", null)).toBe(false);
-    });
-});
 
 const edges = [
     { ai: 0, bi: 1, type: "coexiste"  },
@@ -125,8 +70,8 @@ describe("buildGroupedRelations", () => {
     it("agrupa relaciones por tipo para el nodo seleccionado", () => {
         const result = buildGroupedRelations("Calma", nodes, edges);
         expect(result).not.toBeNull();
-        expect(findGroup(result, "coexiste", false).names).toContain("Anxiety");
-        expect(findGroup(result, "escala_a", false).names).toContain("Alegría");
+        expect(findGroup(result, "coexiste", false).members.map((m) => m.label)).toContain("Anxiety");
+        expect(findGroup(result, "escala_a", false).members.map((m) => m.nombre)).toContain("Alegría");
     });
 
     it("no incluye relaciones que no pertenecen al nodo seleccionado", () => {
@@ -143,10 +88,10 @@ describe("buildGroupedRelations", () => {
         const result = buildGroupedRelations(nodes[2].nombre, nodes, edges);
         const escala = findGroup(result, "escala_a", true);
         expect(escala.labelKey).toBe("map.relEscalaDesde");
-        expect(escala.names).toEqual([nodes[0].label]);
+        expect(escala.members).toEqual([{ nombre: nodes[0].nombre, label: nodes[0].label }]);
         const enmascara = findGroup(result, "enmascara", true);
         expect(enmascara.labelKey).toBe("map.relEnmascaradaPor");
-        expect(enmascara.names).toEqual([nodes[1].label]);
+        expect(enmascara.members).toEqual([{ nombre: nodes[1].nombre, label: nodes[1].label }]);
         expect(findGroup(result, "escala_a", false)).toBeUndefined();
     });
 
@@ -154,7 +99,7 @@ describe("buildGroupedRelations", () => {
         const result = buildGroupedRelations(nodes[1].nombre, nodes, edges);
         const coexiste = findGroup(result, "coexiste", false);
         expect(coexiste.labelKey).toBe("map.relCoexiste");
-        expect(coexiste.names).toEqual([nodes[0].label]);
+        expect(coexiste.members.map((m) => m.nombre)).toEqual([nodes[0].nombre]);
     });
 
     it("ordena según RELS, salida antes que entrada", () => {
@@ -179,50 +124,55 @@ describe("buildGroupedRelations", () => {
 });
 
 describe("relaciones dirigidas con datos reales", () => {
-    const realNodes = emociones.map((e) => ({ nombre: e.nombre, label: e.nombre, color: e.color, x: 0, y: 0 }));
-    const nameToIdx = Object.fromEntries(realNodes.map((n, i) => [n.nombre, i]));
-    const realEdges = buildEdges(nameToIdx);
+    const { nodes: realNodes, edges: realEdges } = buildRelationGraph(emociones, (n) => n);
 
     it("Enojo puede surgir de Irritabilidad, no escalar a ella", () => {
         const result = buildGroupedRelations("Enojo", realNodes, realEdges);
         const desde = result.find((g) => g.type === "escala_a" && g.incoming);
-        expect(desde.names).toContain("Irritabilidad");
+        expect(desde.members.map((m) => m.nombre)).toContain("Irritabilidad");
         const hacia = result.find((g) => g.type === "escala_a" && !g.incoming);
-        expect(hacia?.names ?? []).not.toContain("Irritabilidad");
+        expect((hacia?.members ?? []).map((m) => m.nombre)).not.toContain("Irritabilidad");
     });
 
-    it("Miedo puede quedar oculto tras Enojo", () => {
+    it("Miedo puede ocultarse tras Enojo", () => {
         const result = buildGroupedRelations("Miedo", realNodes, realEdges);
         const tras = result.find((g) => g.type === "enmascara" && g.incoming);
-        expect(tras.names).toContain("Enojo");
+        expect(tras.members.map((m) => m.nombre)).toContain("Enojo");
+    });
+});
+
+describe("buildRelationGraph", () => {
+    it("crea un nodo por emoción con su nombre traducido", () => {
+        const { nodes } = buildRelationGraph(emociones, (n) => `x-${n}`);
+        expect(nodes).toHaveLength(emociones.length);
+        expect(nodes[0].label).toBe(`x-${emociones[0].nombre}`);
+    });
+
+    it("conserva la dirección from → to de cada relación", () => {
+        const { nodes, edges } = buildRelationGraph(emociones, (n) => n);
+        const e = edges.find((x) => x.type === "escala_a" && nodes[x.ai].nombre === "Irritabilidad");
+        expect(nodes[e.bi].nombre).toBe("Enojo");
+    });
+});
+
+describe("connectionCounts", () => {
+    it("cuenta emociones distintas, no relaciones", () => {
+        const twice = [
+            { ai: 0, bi: 1, type: "coexiste" },
+            { ai: 0, bi: 1, type: "escala_a" },
+            { ai: 2, bi: 0, type: "opuesta" },
+        ];
+        expect(connectionCounts(nodes, twice)).toEqual({ Calma: 2, Ansiedad: 1, "Alegría": 1 });
+    });
+
+    it("da 0 a las emociones sin relaciones", () => {
+        expect(connectionCounts(nodes, [])).toEqual({ Calma: 0, Ansiedad: 0, "Alegría": 0 });
     });
 });
 
 describe("isDirectional", () => {
     it("solo escala_a y enmascara son dirigidas", () => {
         expect(Object.keys(RELS).filter(isDirectional)).toEqual(["escala_a", "enmascara"]);
-    });
-});
-
-describe("pullBack", () => {
-    it("retrocede la distancia indicada desde el destino", () => {
-        expect(pullBack(0, 0, 100, 0, 20)).toEqual([80, 0]);
-    });
-
-    it("devuelve el destino si el segmento es más corto que la distancia", () => {
-        expect(pullBack(0, 0, 10, 0, 20)).toEqual([10, 0]);
-    });
-});
-
-describe("endAtCircle", () => {
-    it("termina donde el segmento entra al círculo desde el destino", () => {
-        const [x, y] = endAtCircle(-100, 0, 100, 0, 0, 0, 50);
-        expect(x).toBeCloseTo(50);
-        expect(y).toBeCloseTo(0);
-    });
-
-    it("devuelve el destino si el segmento no cruza el círculo", () => {
-        expect(endAtCircle(100, 100, 120, 100, 0, 0, 50)).toEqual([120, 100]);
     });
 });
 
@@ -268,7 +218,37 @@ describe("buildWheelData", () => {
         for (let i = 1; i < sorted.length; i++) {
             expect(sorted[i].startAngle).toBeCloseTo(sorted[i - 1].endAngle, 5);
         }
-        expect(sorted[0].endAngle - sorted[0].startAngle).toBeCloseTo((2 * Math.PI) / MOOD_CATEGORIES.length, 5);
+        expect(sorted.at(-1).endAngle - sorted[0].startAngle).toBeCloseTo(2 * Math.PI, 5);
+    });
+
+    it("da a cada emoción el mismo ángulo", () => {
+        const data = buildWheelData(emociones, identity, 340);
+        const spans = data.nodes.map((n) => n.endAngle - n.startAngle);
+        for (const s of spans) expect(s).toBeCloseTo(spans[0], 6);
+    });
+
+    it("sigue el orden de la brújula: agitado arriba a la izquierda, bien arriba a la derecha", () => {
+        const data = buildWheelData(emociones, identity, 340);
+        const cat = (key) => data.categories[MOOD_CATEGORIES.findIndex((c) => c.key === key)];
+        const dir = (c) => [Math.cos(c.midAngle), Math.sin(c.midAngle)];
+        const [ax, ay] = dir(cat("agitado"));
+        const [bx, by] = dir(cat("bien"));
+        const [cx, cy] = dir(cat("confundido"));
+        const [tx, ty] = dir(cat("triste"));
+        expect(ax).toBeLessThan(0); expect(ay).toBeLessThan(0);
+        expect(bx).toBeGreaterThan(0); expect(by).toBeLessThan(0);
+        expect(cx).toBeGreaterThan(0); expect(cy).toBeGreaterThan(0);
+        expect(tx).toBeLessThan(0); expect(ty).toBeGreaterThan(0);
+    });
+
+    it("deja espacio para nombres largos a 360 px sin bajar del mínimo", () => {
+        const data = buildWheelData(emociones, identity, 358);
+        const thickness = data.emotionRingOuter - data.emotionRingInner;
+        for (const n of data.nodes) {
+            const arc = ((data.emotionRingInner + data.emotionRingOuter) / 2) * (n.endAngle - n.startAngle);
+            const { label } = fitWedgeLabel(n.label, thickness, arc * 0.75);
+            expect(label).toBe(n.label);
+        }
     });
 
     it("cada nodo cae dentro del rango angular de su categoría", () => {
@@ -297,8 +277,8 @@ describe("fitWedgeLabel", () => {
     });
 
     it("nunca devuelve una fuente mayor que el tope angular", () => {
-        const { fontSize } = fitWedgeLabel("Calma", 90, 8);
-        expect(fontSize).toBeLessThanOrEqual(8);
+        const { fontSize } = fitWedgeLabel("Calma", 90, 10);
+        expect(fontSize).toBeLessThanOrEqual(10);
     });
 
     it("reduce la fuente antes de truncar cuando el ancho es limitado", () => {
@@ -311,11 +291,41 @@ describe("fitWedgeLabel", () => {
         const { label, fontSize } = fitWedgeLabel("Frustración", 12, 12);
         expect(label.endsWith("…")).toBe(true);
         expect(label.length).toBeLessThan("Frustración".length);
-        expect(fontSize).toBe(6.5);
+        expect(fontSize).toBe(WHEEL_LABEL_MIN_FONT);
     });
 
     it("no trunca por debajo de 2 caracteres visibles", () => {
         const { label } = fitWedgeLabel("Aburrimiento", 1, 12);
         expect(label.length).toBeGreaterThanOrEqual(2);
+    });
+});
+
+describe("EMOTION_RELATIONS: integridad de datos", () => {
+    const names = new Set(emociones.map((e) => e.nombre));
+
+    it("solo relaciona emociones que existen", () => {
+        for (const r of EMOTION_RELATIONS) {
+            expect(names.has(r.from), r.from).toBe(true);
+            expect(names.has(r.to), r.to).toBe(true);
+        }
+    });
+
+    it("no relaciona una emoción consigo misma", () => {
+        for (const r of EMOTION_RELATIONS) expect(r.from).not.toBe(r.to);
+    });
+
+    it("no repite relaciones (en ningún sentido para las simétricas)", () => {
+        const seen = new Set();
+        for (const r of EMOTION_RELATIONS) {
+            const key = isDirectional(r.type) ? `${r.type}:${r.from}>${r.to}` : `${r.type}:${[r.from, r.to].sort().join("|")}`;
+            expect(seen.has(key), key).toBe(false);
+            seen.add(key);
+        }
+    });
+
+    it("Celos puede escalar a Enojo (y Enojo lo muestra como origen)", () => {
+        const { nodes: n, edges: e } = buildRelationGraph(emociones, (x) => x);
+        const desde = buildGroupedRelations("Enojo", n, e).find((g) => g.type === "escala_a" && g.incoming);
+        expect(desde.members.map((m) => m.nombre)).toContain("Celos");
     });
 });
