@@ -120,6 +120,14 @@ export const en = {
         panelLabel:   "Find out what you feel",
     },
 
+    // ── Home compass ──────────────────────────────────────────────────────────
+    compass: {
+        label:    "Moods",
+        count:    "{n} emotions",
+        countOne: "1 emotion",
+        other:    "Other",
+    },
+
     // ── Crisis ────────────────────────────────────────────────────────────────
     crisis: {
         triggerTitle:  "Feeling overwhelmed?",

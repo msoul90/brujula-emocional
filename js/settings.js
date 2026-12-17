@@ -206,7 +206,7 @@ function AuthSection({ email, t, onSignIn, onSignOut }) {
                 value: inputEmail,
                 onInput: (/** @type {any} */ e) => setInputEmail(e.target.value),
                 placeholder: t("auth.emailPlaceholder"),
-                class: "auth-email-input w-full text-small px-3 py-2.5 rounded-xl border border-line bg-sunken text-ink-2 placeholder:text-subtle outline-none focus:ring-2 focus:ring-violet-300",
+                class: "auth-email-input w-full text-small px-3 py-2.5 rounded-xl border border-line bg-sunken text-ink-2 placeholder:text-subtle outline-none focus:ring-2 focus:ring-accent/40",
                 disabled: status === "sending",
             }),
             h("button", {

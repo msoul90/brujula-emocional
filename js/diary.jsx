@@ -107,7 +107,7 @@ function EmotionSearch({ emociones, getDisplayName, t, onSelect }) {
             <input type="text" id="diary-emotion-search" autocomplete="off"
                 placeholder={t("diary.pickEmotion")}
                 value={query}
-                class="w-full bg-sunken border border-line rounded-xl px-3 py-2.5 text-small text-ink-2 placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-blue-200"
+                class="w-full bg-sunken border border-line rounded-xl px-3 py-2.5 text-small text-ink-2 placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-accent/40"
                 onFocus={() => { if (filtered.length) setOpen(true); }}
                 onInput={(ev) => {
                     const val = ev.currentTarget.value;
@@ -175,7 +175,7 @@ function DiaryForm({ emociones, getDisplayName, t, onSave, onCancel }) {
             <EmotionSearch emociones={emociones} getDisplayName={getDisplayName} t={t}
                 onSelect={setSelectedEmotion} />
             <textarea id="diary-note-input" rows={2} placeholder={t("diary.notePlaceholder")}
-                class="w-full bg-sunken border border-line rounded-xl p-3 text-small text-ink-2 placeholder:text-subtle resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 mb-3" />
+                class="w-full bg-sunken border border-line rounded-xl p-3 text-small text-ink-2 placeholder:text-subtle resize-none focus:outline-none focus:ring-2 focus:ring-accent/40 mb-3" />
             <div class="mb-3">
                 <p class="text-caption font-medium text-subtle mb-2">{t("diary.tagLabel")}</p>
                 <div class="flex flex-wrap gap-1.5">
