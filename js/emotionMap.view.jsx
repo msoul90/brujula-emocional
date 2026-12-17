@@ -82,7 +82,7 @@ function SelectedInfoPanel({ selected, grouped, nodes, t, dark, onOpenDetail, on
                                 <span class="mt-1 shrink-0 inline-block w-2.5 h-2.5 rounded-full" style={`background:${rel.color}`} />
                                 <span>
                                     <strong class={dark ? "text-slate-300" : "text-slate-700"}>{t(rel.labelKey)}:</strong>{" "}
-                                    <span class={dark ? "text-slate-500" : "text-slate-500"}>{(names ?? []).join(", ")}</span>
+                                    <span class="text-slate-500">{(names ?? []).join(", ")}</span>
                                 </span>
                             </li>
                         );

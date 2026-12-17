@@ -130,7 +130,7 @@ function ZoneChips({ zones, selectedZones, t, onRemove }) {
                     <button type="button" aria-label={`Quitar ${t(z.labelKey)}`}
                         class="opacity-80 hover:opacity-100 leading-none"
                         onClick={(ev) => { ev.stopPropagation(); onRemove(z.id); }}>
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
                         </svg>
                     </button>
@@ -142,7 +142,7 @@ function ZoneChips({ zones, selectedZones, t, onRemove }) {
 
 /** @param {{ matching: Emotion[], selectedZones: Set<string>, dark: boolean, t: TFn, getDisplayName: GetDisplayNameFn, onSelect: ShowDetailFn, onDismiss: () => void }} props */
 function ResultSection({ matching, selectedZones, dark, t, getDisplayName, onSelect, onDismiss }) {
-    const emptyC = dark ? "text-slate-500" : "text-slate-500";
+    const emptyC = "text-slate-500";
     if (selectedZones.size === 0) {
         return <p class={`text-sm text-center ${emptyC} py-3 px-2`}>{t("body.tapPrompt")}</p>;
     }

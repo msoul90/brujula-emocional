@@ -458,7 +458,7 @@ export function createUI({
                     getEmotionField(e, "mensaje"), t("responseLabel"),
                     getEmotionField(e, "respuesta")
                 );
-                shareEmotionCard(canvas, getDisplayName(e.nombre));
+                await shareEmotionCard(canvas, getDisplayName(e.nombre));
             };
         }
 
